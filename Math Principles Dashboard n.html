@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Math Principles Dashboard</title>
+<meta name="claude:search" content="An interactive math dashboard with seven tabs: keyword search, graph visualization, step-by-step demo, theory, real-world applications, practice problems and a summary. Covers quadratics, sine waves, exponential growth, derivatives and the normal distribution. Looks like graph paper with live sliders.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#E9EEF2;--panel:#fff;--ink:#12233B;--ac:#1F4FD8;--ac2:#D9780F;--line:#C5D0DB;--mut:#55657A;--ok:#1B7F4B;--bad:#B3261E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1822;--panel:#16222F;--ink:#E4ECF5;--ac:#7BA2FF;--ac2:#F0A04B;--line:#2B3C4E;--mut:#93A5B8;--ok:#5FD08F;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1822;--panel:#16222F;--ink:#E4ECF5;--ac:#7BA2FF;--ac2:#F0A04B;--line:#2B3C4E;--mut:#93A5B8;--ok:#5FD08F;--bad:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 45%,transparent) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:22px 20px 10px;max-width:1100px;margin:auto}
+h1{font:italic 400 clamp(26px,4.5vw,40px)/1.1 Newsreader,Georgia,serif;margin:0}
+h2{font:600 24px/1.2 Newsreader,Georgia,serif;margin:0 0 8px}
+h3{font:600 17px/1.3 Newsreader,Georgia,serif;margin:16px 0 4px}
+.pick{display:flex;gap:8px;align-items:center;color:var(--mut)}
+select,input[type=text],input[type=number],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{width:100%;min-height:90px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:auto;padding:0 20px;border-bottom:1px solid var(--line)}
+nav button{flex:none;font:500 15px "Hanken Grotesk",sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ac);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:1100px;margin:auto;padding:18px 20px 40px}
+section[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+canvas{width:100%;height:340px;display:block;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.fm{font:italic 400 26px Newsreader,Georgia,serif;color:var(--ac);margin:4px 0 8px}
+.sl{display:grid;grid-template-columns:34px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-style:italic;font-family:Newsreader,serif}
+.sl input{accent-color:var(--ac);width:100%}.sl b{font:500 13px "Hanken Grotesk";text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:3px 11px;font:14px "Hanken Grotesk";cursor:pointer}
+.chip:hover{border-color:var(--ac)}
+.btn{font:700 15px "Hanken Grotesk";background:var(--ac);color:var(--bg);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}dt{color:var(--mut)}dd{margin:0;font-weight:700}
+.note{color:var(--mut);font-size:14px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.q{font:400 21px/1.4 Newsreader,Georgia,serif}
+canvas.im{height:auto;image-rendering:pixelated}#img .sl{grid-template-columns:56px 1fr 40px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Math principles, worked out loud</h1>
+ <label class="pick">Topic <select id="tp"></select></label>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+<section id="kw"></section>
+<section id="viz" hidden></section>
+<section id="demo" hidden></section>
+<section id="lab" hidden></section>
+<section id="th" hidden></section>
+<section id="app" hidden></section>
+<section id="img" hidden></section>
+<section id="pr" hidden></section>
+<section id="sm" hidden></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f2=n=>(+n).toFixed(2),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sg=n=>(n<0?"− ":"+ ")+Math.abs(n),pick=a=>a[ri(0,a.length-1)];
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+const dv=(f,x,p)=>(f(x+1e-4,p)-f(x-1e-4,p))/2e-4;
+const co=(a)=>a<0?"−"+(a==-1?"":-a):(a==1?"":a);
+
+const T={
+quad:{n:"Quadratic functions",kw:["quadratic","parabola","roots","vertex","discriminant","polynomial","symmetry"],fm:"f(x) = ax² + bx + c",
+intro:`A quadratic bends a straight line into a parabola. The sign of a decides which way it opens; b and c slide it around.`,
+par:[{k:"a",l:"a",min:-3,max:3,v:1,s:.1},{k:"b",l:"b",min:-6,max:6,v:-2,s:.1},{k:"c",l:"c",min:-8,max:8,v:-3,s:.1}],
+f:(x,p)=>p.a*x*x+p.b*x+p.c,xr:[-6,6],
+facts:p=>{if(Math.abs(p.a)<.05)return[["Shape","almost a line: raise |a|"]];const D=p.b*p.b-4*p.a*p.c,h=-p.b/(2*p.a);return[["Opens",p.a>0?"upward":"downward"],["Discriminant",f2(D)],["Real roots",D<-1e-9?"none":Math.abs(D)<1e-9?f2(h):f2((-p.b-Math.sqrt(D))/(2*p.a))+" and "+f2((-p.b+Math.sqrt(D))/(2*p.a))],["Vertex","("+f2(h)+", "+f2(p.a*h*h+p.b*h+p.c)+")"]]},
+th:[["Roots and the discriminant","Setting f(x) = 0 gives x = (−b ± √D) / 2a, where D = b² − 4ac. If D > 0 the parabola crosses the x-axis twice, if D = 0 it just touches it, and if D < 0 it never reaches it."],["Vertex and symmetry","Completing the square rewrites f as a(x − h)² + k with h = −b/2a. The graph is mirror-symmetric about the line x = h, and the vertex is its highest or lowest point."],["Why it works","Squaring makes both x − h and h − x give the same result, so equal distances from h give equal heights. That is the whole source of the parabola’s symmetry."]],
+watch:"The slope is zero exactly at the vertex, and changes sign there.",
+sum:["Graph is a parabola; a > 0 opens up, a < 0 opens down.","Roots come from x = (−b ± √D)/2a, with D = b² − 4ac.","Vertex sits at x = −b/2a, the axis of symmetry."],
+app:{t:"Projectile height",d:"A ball is thrown upward from height h₀ with speed v. Gravity pulls with 4.9t², so height is h(t) = h₀ + vt − 4.9t².",par:[{k:"v",l:"v",min:3,max:30,v:15,s:1},{k:"h",l:"h₀",min:0,max:30,v:2,s:1}],
+ calc:p=>{const tm=(p.v+Math.sqrt(p.v*p.v+19.6*p.h))/9.8;return{xr:[0,tm],ser:[{fn:t=>p.h+p.v*t-4.9*t*t,c:"ac"}],marks:[{x:p.v/9.8,y:p.h+p.v*p.v/19.6,t:"peak"}],yl:"height (m)",xl:"time (s)",rd:[["Peak height",f2(p.h+p.v*p.v/19.6)+" m"],["Time of flight",f2(tm)+" s"]]}}},
+gen:[()=>{let r=ri(-5,5),s=ri(-5,5);if(r==s)s++;const b=-(r+s),c=r*s;return{q:`Find the larger root of x² ${sg(b)}x ${sg(c)} = 0.`,a:Math.max(r,s),tol:.01,hint:"Look for two numbers that multiply to c and add to −b.",sol:`Factor as (x ${sg(-r)})(x ${sg(-s)}) = 0, so the roots are ${r} and ${s}.`}},
+ ()=>{const a=pick([1,2,-1,-2]),h=ri(-3,3),b=-2*a*h,c=ri(-4,4),k=c-b*b/(4*a);return{q:`What is the y-value of the vertex of f(x) = ${co(a)}x² ${sg(b)}x ${sg(c)}?`,a:k,tol:.02,hint:"The vertex is at x = −b/2a. Plug that x back into f.",sol:`x = ${h}, and f(${h}) = ${k}.`}}]},
+
+sine:{n:"Trigonometry and waves",kw:["sine","trigonometry","wave","period","amplitude","frequency","radians","oscillation"],fm:"f(x) = A·sin(Bx + C) + D",
+intro:`Sine turns steady circular motion into a smooth wave. Four numbers shape it: height (A), speed (B), shift (C) and midline (D).`,
+par:[{k:"A",l:"A",min:.5,max:4,v:2,s:.1},{k:"B",l:"B",min:.5,max:5,v:1,s:.1},{k:"C",l:"C",min:-3,max:3,v:0,s:.1},{k:"D",l:"D",min:-3,max:3,v:0,s:.1}],
+f:(x,p)=>p.A*Math.sin(p.B*x+p.C)+p.D,xr:[-7,7],
+facts:p=>[["Amplitude",f2(p.A)],["Period",f2(2*Math.PI/p.B)],["Phase shift",f2(-p.C/p.B)+" (to the "+(p.C>0?"left":"right")+")"],["Range","["+f2(p.D-p.A)+", "+f2(p.D+p.A)+"]"]],
+th:[["The unit circle","Walk around a circle of radius 1. The height of your position is sin θ and the horizontal distance is cos θ. Plotting height against the angle traces the sine wave."],["Period and frequency","The wave repeats when Bx grows by 2π, so the period is 2π/B. Larger B squeezes the wave and raises the frequency."],["Radians","One radian is the angle whose arc equals the radius. A full turn is 2π radians, which is why π shows up in every period."]],
+watch:"The slope is steepest where the wave crosses its midline, and flat at peaks.",
+sum:["sin θ is the height on the unit circle.","Amplitude = |A|, period = 2π/|B|, shift = −C/B.","Adding two waves of nearby frequencies produces beats."],
+app:{t:"Two tones and beats",d:"Two sound waves of similar pitch add together. Their sum swells and fades at the beat frequency |f₁ − f₂|.",par:[{k:"f1",l:"f₁",min:2,max:12,v:6,s:.5},{k:"f2",l:"f₂",min:2,max:12,v:7,s:.5}],
+ calc:p=>({xr:[0,2],ser:[{fn:t=>Math.sin(2*Math.PI*p.f1*t)+Math.sin(2*Math.PI*p.f2*t),c:"ac"},{fn:t=>Math.sin(2*Math.PI*p.f1*t),c:"ac2",w:1,al:.4}],yl:"pressure",xl:"time (s)",rd:[["Beat frequency",f2(Math.abs(p.f1-p.f2))+" Hz"],["Peak loudness",p.f1==p.f2?"2.00":"up to 2.00"]]})},
+gen:[()=>{const A=ri(1,5),B=ri(2,6);return{q:`Find the period of y = ${A} sin(${B}x). Give a decimal.`,a:2*Math.PI/B,tol:.02,hint:"Period = 2π divided by the number multiplying x.",sol:`2π/${B} ≈ ${f2(2*Math.PI/B)}.`}},
+ ()=>{const A=ri(2,6),d=pick([30,90,150,210,270,330]);return{q:`Evaluate ${A}·sin(${d}°).`,a:A*Math.sin(d*Math.PI/180),tol:.02,hint:"Use the unit circle: sin 30° = 0.5, sin 90° = 1.",sol:`sin(${d}°) = ${f2(Math.sin(d*Math.PI/180))}, times ${A}.`}}]},
+
+expo:{n:"Exponential growth and decay",kw:["exponential","growth","decay","compound","interest","logarithm","doubling","half-life"],fm:"f(x) = a·e^(kx)",
+intro:`When a quantity’s rate of change is proportional to its size, it grows or decays exponentially. k > 0 grows, k < 0 decays.`,
+par:[{k:"a",l:"a",min:.5,max:4,v:1,s:.1},{k:"k",l:"k",min:-1.2,max:1.2,v:.5,s:.05}],
+f:(x,p)=>p.a*Math.exp(p.k*x),xr:[-3,5],
+facts:p=>[["y-intercept",f2(p.a)],[p.k>=0?"Doubling time":"Half-life",Math.abs(p.k)<.01?"none":f2(Math.LN2/Math.abs(p.k))],["Trend",p.k>0?"growth":p.k<0?"decay":"constant"],["Slope at x = 0",f2(p.a*p.k)+" (equals k·f)"]],
+th:[["Rate proportional to size","If f′(x) = k·f(x), then f(x) = a·e^(kx). The bigger the quantity gets, the faster it grows, which is why the curve bends upward."],["The number e","e ≈ 2.71828 is the base for which the slope of eˣ equals eˣ itself. It is the limit of (1 + 1/n)ⁿ as n grows."],["Logarithms undo it","Solving a·e^(kx) = y gives x = ln(y/a)/k. Doubling time is ln 2 / k, no matter where you start."]],
+watch:"The slope is always k times the height, so tall points are steep.",
+sum:["Growth rate is proportional to the current amount.","Doubling time = ln 2 / k; half-life = ln 2 / |k|.","ln is the inverse of e^x and solves for time."],
+app:{t:"Compound interest",d:"Money earns r% a year. Compounding yearly beats simple interest, and continuous compounding P·e^(rt) is the upper limit.",par:[{k:"P",l:"P",min:100,max:5000,v:1000,s:100},{k:"r",l:"r %",min:1,max:15,v:6,s:.5},{k:"y",l:"years",min:5,max:40,v:20,s:1}],
+ calc:p=>{const r=p.r/100;return{xr:[0,p.y],ser:[{fn:t=>p.P*Math.pow(1+r,t),c:"ac"},{fn:t=>p.P*Math.exp(r*t),c:"ac2",w:1.5,al:.7},{fn:t=>p.P*(1+r*t),c:"mut",w:1.5}],yl:"balance",xl:"years",rd:[["Yearly compounding",f2(p.P*Math.pow(1+r,p.y))],["Continuous",f2(p.P*Math.exp(r*p.y))],["Simple interest",f2(p.P*(1+r*p.y))]]}}},
+gen:[()=>{const r=pick([4,5,6,8,9,10,12]);return{q:`Money grows ${r}% per year. How many years to double? (decimal)`,a:Math.log(2)/Math.log(1+r/100),tol:.1,hint:"Solve (1 + r)^t = 2 using logarithms.",sol:`t = ln 2 / ln(${1+r/100}) ≈ ${f2(Math.log(2)/Math.log(1+r/100))}.`}},
+ ()=>{const P=ri(2,9)*100,r=ri(2,10),t=ri(2,10),a=P*Math.pow(1+r/100,t);return{q:`${P} grows ${r}% per year. What is it worth after ${t} years? (nearest whole number)`,a:a,tol:Math.max(1,a*.003),hint:"Multiply by (1 + r) once per year.",sol:`${P} × ${1+r/100}^${t} ≈ ${Math.round(a)}.`}}]},
+
+der:{n:"Derivatives and slope",kw:["derivative","calculus","slope","tangent","rate","change","limit","optimization"],fm:"f(x) = ax³ − bx,  f′(x) = 3ax² − b",
+intro:`The derivative measures how fast a function is changing at one instant: the slope of the tangent line.`,
+par:[{k:"a",l:"a",min:.1,max:1.5,v:.5,s:.05},{k:"b",l:"b",min:0,max:6,v:3,s:.1}],
+f:(x,p)=>p.a*x*x*x-p.b*x,xr:[-4,4],
+facts:p=>{const x=Math.sqrt(p.b/(3*p.a));return[["f′(x)","3·"+f2(p.a)+"x² − "+f2(p.b)],["Critical points",p.b<.01?"x = 0":"x = ±"+f2(x)],["Local max / min",p.b<.01?"none":"f(−"+f2(x)+") = "+f2(-p.a*x**3+p.b*x)+", f("+f2(x)+") = "+f2(p.a*x**3-p.b*x)],["Inflection point","x = 0"]]},
+th:[["Slope as a limit","f′(x) = lim (f(x+h) − f(x))/h as h → 0. Secant lines through two nearby points rotate into the tangent line as the points merge."],["Power rule","The derivative of xⁿ is n·xⁿ⁻¹. Derivatives of sums are sums of derivatives, so f′ for this cubic follows directly."],["Finding peaks","Where f′ = 0 the tangent is flat, which is where maxima and minima live. A change of f′ from positive to negative marks a peak."]],
+watch:"Watch the tangent flatten at the hills and valleys, where f′ = 0.",
+sum:["f′(x) is the slope of the tangent line.","Power rule: (xⁿ)′ = n·xⁿ⁻¹.","Set f′ = 0 to find candidates for max and min."],
+app:{t:"Position, velocity, acceleration",d:"A car’s position is s(t). Its derivative is velocity, and the derivative of velocity is acceleration.",par:[{k:"a",l:"a",min:.1,max:2,v:.5,s:.05},{k:"b",l:"b",min:0,max:8,v:3,s:.1},{k:"T",l:"t",min:0,max:6,v:3,s:.1}],
+ calc:p=>{const s=t=>p.a*t**3-p.b*t*t+6*t,v=t=>3*p.a*t*t-2*p.b*t+6;return{xr:[0,6],ser:[{fn:s,c:"ac"},{fn:v,c:"ac2"}],marks:[{x:p.T,y:s(p.T),t:"s"},{x:p.T,y:v(p.T),t:"v"}],yl:"s (blue), v (orange)",xl:"time (s)",rd:[["Position s(t)",f2(s(p.T))],["Velocity s′(t)",f2(v(p.T))],["Acceleration s″(t)",f2(6*p.a*p.T-2*p.b)]]}}},
+gen:[()=>{const a=ri(1,4),b=ri(-4,4),x=ri(-3,3);return{q:`If f(x) = ${a}x³ ${sg(b)}x², find f′(${x}).`,a:3*a*x*x+2*b*x,tol:.01,hint:"Power rule on each term: 3a·x² + 2b·x.",sol:`f′(x) = ${3*a}x² ${sg(2*b)}x, so f′(${x}) = ${3*a*x*x+2*b*x}.`}},
+ ()=>{const a=ri(1,5),b=ri(-6,6),x=ri(-3,4);return{q:`What is the slope of the tangent to f(x) = ${a}x² ${sg(b)}x at x = ${x}?`,a:2*a*x+b,tol:.01,hint:"f′(x) = 2ax + b.",sol:`f′(x) = ${2*a}x ${sg(b)}, so at x = ${x} it is ${2*a*x+b}.`}}]},
+
+nor:{n:"Normal distribution",kw:["normal","gaussian","bell","probability","statistics","standard deviation","mean","z-score"],fm:"f(x) = 1/(σ√2π) · e^(−(x−μ)²/2σ²)",
+intro:`Many measurements cluster around an average and thin out symmetrically. The bell curve describes that pattern with just a mean μ and spread σ.`,
+par:[{k:"m",l:"μ",min:-3,max:3,v:0,s:.1},{k:"s",l:"σ",min:.4,max:2.5,v:1,s:.05}],
+f:(x,p)=>Math.exp(-((x-p.m)**2)/(2*p.s*p.s))/(p.s*Math.sqrt(2*Math.PI)),xr:[-7,7],
+facts:p=>[["Peak height",f2(1/(p.s*Math.sqrt(2*Math.PI)))],["Inflection points",f2(p.m-p.s)+" and "+f2(p.m+p.s)],["68% of values in","["+f2(p.m-p.s)+", "+f2(p.m+p.s)+"]"],["95% of values in","["+f2(p.m-2*p.s)+", "+f2(p.m+2*p.s)+"]"]],
+th:[["Area is probability","The total area under the curve is 1. The probability of landing between a and b is the area between them, found with the cumulative function Φ."],["The 68–95–99.7 rule","About 68.27% of values fall within 1σ of the mean, 95.45% within 2σ and 99.73% within 3σ."],["Z-scores","z = (x − μ)/σ counts how many standard deviations x is from the mean. It lets any normal curve be compared on one standard scale."]],
+watch:"The slope is zero at the mean and steepest at μ ± σ.",
+sum:["Bell curve defined by mean μ and spread σ.","Area under the curve equals probability.","z = (x − μ)/σ; 68–95–99.7 rule for 1, 2, 3 σ."],
+app:{t:"Exam scores above a cutoff",d:"Scores are roughly normal. The shaded area to the right of the cutoff is the share of students scoring higher.",par:[{k:"m",l:"μ",min:50,max:80,v:65,s:1},{k:"s",l:"σ",min:5,max:20,v:12,s:1},{k:"c",l:"cut",min:40,max:100,v:80,s:1}],
+ calc:p=>{const pd=x=>Math.exp(-((x-p.m)**2)/(2*p.s*p.s))/(p.s*Math.sqrt(2*Math.PI)),z=(p.c-p.m)/p.s;return{xr:[p.m-4*p.s,p.m+4*p.s],ser:[{fn:pd,c:"ac",fill:[p.c,p.m+4*p.s]}],yl:"density",xl:"score",rd:[["Z-score of cutoff",f2(z)],["Share above cutoff",f2(100*(1-Phi(z)))+"%"],["Share below",f2(100*Phi(z))+"%"]]}}},
+gen:[()=>{const m=pick([60,70,100]),s=pick([5,10,15]),x=m+s*ri(-3,3)+(Math.random()<.5?s/2:0);return{q:`Scores have mean ${m} and standard deviation ${s}. What is the z-score of ${x}?`,a:(x-m)/s,tol:.01,hint:"z = (x − μ)/σ.",sol:`(${x} − ${m}) / ${s} = ${(x-m)/s}.`}},
+ ()=>{const k=ri(1,3);return{q:`About what percent of a normal distribution lies within ${k} standard deviation${k>1?"s":""} of the mean? (one decimal)`,a:[68.27,95.45,99.73][k-1],tol:.2,hint:"Recall the 68–95–99.7 rule.",sol:`The exact value is ${[68.27,95.45,99.73][k-1]}%.`}}]}
+};
+
+const C=c=>css("--"+c),dd=(P,i,j)=>Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]),dp=(x,y,q)=>Math.pow(Math.pow(Math.abs(x),q)+Math.pow(Math.abs(y),q),1/q),hE=N=>{let s=0;for(let j=0;j<N;j++)s+=8/(Math.PI*Math.PI*(2*j+1)**2);return s};
+function cvd(cv,t,p,s){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.font="13px 'Hanken Grotesk',sans-serif";t.dr(g,r.width,r.height,p,s)}
+function cob(g,W,H,f,x0,n,lo,hi){const m=30,X=x=>m+(x-lo)/(hi-lo)*(W-2*m),Y=y=>H-m-(y-lo)/(hi-lo)*(H-2*m),L=(a,b,c,d)=>{g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(c),Y(d));g.stroke()};g.lineWidth=1;g.strokeStyle=C("line");g.strokeRect(m,m,W-2*m,H-2*m);g.save();g.beginPath();g.rect(m,m,W-2*m,H-2*m);g.clip();g.lineWidth=2;g.strokeStyle=C("mut");L(lo,lo,hi,hi);g.strokeStyle=C("ac");g.beginPath();for(let i=0;i<=200;i++){const x=lo+(hi-lo)*i/200;i?g.lineTo(X(x),Y(f(x))):g.moveTo(X(x),Y(f(x)))}g.stroke();g.strokeStyle=C("ac2");g.lineWidth=1.5;let x=x0;L(x,lo,x,f(x));for(let i=0;i<n;i++){const y=f(x);L(x,y,y,y);L(y,y,y,f(y));x=y}g.restore();g.fillStyle=C("ink");g.fillText("blue: y = g(x), grey: y = x, orange: iteration  |  x"+n+" = "+f2(x),m,m-10)}
+const cpts=nz=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;return Array.from({length:18},(_,i)=>{const a=2*Math.PI*i/18+(r()-.5)*.25,rad=1+(r()-.5)*2*nz;return[rad*Math.cos(a),rad*Math.sin(a)]})};
+const bet=(P,e)=>{const n=P.length,u=[...Array(n).keys()],f=i=>u[i]==i?i:(u[i]=f(u[i])),A=(i,j)=>dd(P,i,j)<=e;let E=0,T=0,c=n;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(A(i,j)){E++;const a=f(i),b=f(j);if(a!=b){u[a]=b;c--}for(let k=j+1;k<n;k++)if(A(i,k)&&A(j,k))T++}return{V:n,E,T,b0:c,b1:Math.max(0,c-(n-E+T))}};
+Object.assign(T,{
+metric:{n:"Metric spaces",kw:["metric","distance","norm","triangle inequality","open ball","cauchy","completeness","topology"],fm:"d(x,z) ≤ d(x,y) + d(y,z);  d_p = (|Δx|^p + |Δy|^p)^(1/p)",
+intro:`A metric space is any set with a sensible notion of distance. Change the rule for distance and the shape of a “ball” changes with it.`,
+par:[{k:"q",l:"p",min:1,max:10,v:2,s:.5},{k:"r",l:"r",min:.5,max:3,v:1.5,s:.1},{k:"bx",l:"Bx",min:-3,max:3,v:2,s:.1},{k:"by",l:"By",min:-3,max:3,v:1,s:.1}],
+facts:p=>[["Manhattan d₁",f2(Math.abs(p.bx)+Math.abs(p.by))],["Euclidean d₂",f2(Math.hypot(p.bx,p.by))],["Chebyshev d∞",f2(Math.max(Math.abs(p.bx),Math.abs(p.by)))],["d_p for p = "+p.q,f2(dp(p.bx,p.by,p.q))],["B inside the ball?",dp(p.bx,p.by,p.q)<=p.r?"yes":"no"]],
+dr:(g,W,H,p,s)=>{const k=(Math.min(W,H)/2-14)/4,X=x=>W/2+x*k,Y=y=>H/2-y*k;g.lineWidth=1;g.strokeStyle=C("line");for(let i=-4;i<=4;i++){g.beginPath();g.moveTo(X(i),Y(-4));g.lineTo(X(i),Y(4));g.moveTo(X(-4),Y(i));g.lineTo(X(4),Y(i));g.stroke()}const r=p.r*s,ball=(q,rr)=>{g.beginPath();for(let i=0;i<=120;i++){const t=i/120*2*Math.PI,c=Math.cos(t),n=Math.sin(t),x=rr*Math.sign(c)*Math.pow(Math.abs(c),2/q),y=rr*Math.sign(n)*Math.pow(Math.abs(n),2/q);i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.closePath()};ball(p.q,r);g.fillStyle=C("ac");g.globalAlpha=.2;g.fill();g.globalAlpha=1;g.strokeStyle=C("ac");g.lineWidth=2.5;g.stroke();ball(2,r);g.setLineDash([5,4]);g.strokeStyle=C("mut");g.lineWidth=1.2;g.stroke();g.setLineDash([]);g.strokeStyle=C("ac2");g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(p.bx),Y(p.by));g.stroke();[[0,0,"A"],[p.bx,p.by,"B"]].forEach(([x,y,t])=>{g.fillStyle=C("ac2");g.beginPath();g.arc(X(x),Y(y),5,0,7);g.fill();g.fillStyle=C("ink");g.fillText(t,X(x)+8,Y(y)-8)});g.fillStyle=C("mut");g.fillText("solid: ball for p = "+p.q+"; dashed: Euclidean circle",8,16)},
+th:[["The three rules","A metric d satisfies: d(x,y) ≥ 0 with equality only when x = y; d(x,y) = d(y,x); and the triangle inequality d(x,z) ≤ d(x,y) + d(y,z). Nothing else is required."],["Many ways to measure","The p-metrics interpolate between taxicab distance (p = 1) and straight-line distance (p = 2). As p grows the ball squares off into the max-metric (p = ∞)."],["Balls and completeness","Open balls generate the topology of the space. A space is complete when every Cauchy sequence converges inside it: ℝⁿ is complete, the rationals ℚ are not."]],
+watch:"The ball is round only for p = 2; at p = 1 it is a diamond and for large p a square.",
+sum:["A metric needs positivity, symmetry and the triangle inequality.","Different metrics give differently shaped balls but, on ℝⁿ, the same convergent sequences.","Complete = Cauchy sequences converge; this powers the contraction principle."],
+app:{t:"Walking vs flying distance",d:"In a grid city you travel along streets (p = 1), while a drone flies straight (p = 2). See how d_p changes with p for a trip of Δx by Δy.",par:[{k:"dx",l:"Δx",min:0,max:10,v:6,s:.5},{k:"dy",l:"Δy",min:0,max:10,v:4,s:.5}],
+calc:p=>({xr:[1,12],ser:[{fn:q=>dp(p.dx,p.dy,q),c:"ac"},{fn:()=>Math.max(p.dx,p.dy),c:"ac2",dash:1,w:1.5}],xl:"p",yl:"d_p(A,B)",rd:[["Street distance (p = 1)",f2(p.dx+p.dy)],["Straight line (p = 2)",f2(Math.hypot(p.dx,p.dy))],["Limit as p → ∞",f2(Math.max(p.dx,p.dy))]]})},
+gen:[()=>{const a=[ri(-5,5),ri(-5,5)],b=[ri(-5,5),ri(-5,5)];return{q:`Find the Manhattan distance between (${a}) and (${b}).`,a:Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]),tol:.01,hint:"Add the absolute differences of the coordinates.",sol:`|${a[0]} − ${b[0]}| + |${a[1]} − ${b[1]}|.`}},()=>{const a=[ri(-5,5),ri(-5,5)],b=[ri(-5,5),ri(-5,5)],m=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));return{q:`Find the Chebyshev (max-metric) distance between (${a}) and (${b}).`,a:m,tol:.01,hint:"Take the larger of the two coordinate differences.",sol:`The larger absolute difference is ${m}.`}},()=>{const k=ri(1,5),x=ri(-3,3),y=ri(-3,3);return{q:`Find the Euclidean distance between (${x},${y}) and (${x+3*k},${y-4*k}).`,a:5*k,tol:.01,hint:"Pythagoras: look for a 3-4-5 triangle.",sol:`√((3·${k})² + (4·${k})²) = ${5*k}.`}}]},
+
+contract:{n:"Contraction mapping",kw:["contraction","banach","lipschitz","iteration","convergence","complete","cobweb"],fm:"d(T(x),T(y)) ≤ L·d(x,y), L < 1;  here T(x) = kx + c",
+intro:`A contraction pulls every pair of points closer together. Apply it again and again and everything is squeezed toward a single point.`,
+par:[{k:"k",l:"k",min:-1.5,max:1.5,v:.7,s:.05},{k:"c",l:"c",min:-3,max:3,v:1,s:.1},{k:"x0",l:"x₀",min:-5,max:5,v:-4,s:.1}],
+facts:p=>{const L=Math.abs(p.k),xs=Math.abs(p.k-1)<1e-6?NaN:p.c/(1-p.k),e=Math.abs(p.x0-xs);return[["Lipschitz constant L",f2(L)],["Contraction?",L<1?"yes (L < 1)":"no"],["Fixed point x*",isNaN(xs)?"none":f2(xs)],["Steps to get within 10⁻⁶",L>=1?"never converges":e<1e-6?"0":L==0?"1":Math.ceil(Math.log(1e-6/e)/Math.log(L))+""]]},
+dr:(g,W,H,p,s)=>cob(g,W,H,x=>p.k*x+p.c,p.x0,Math.round(s*20),-5,5),
+th:[["Banach fixed-point theorem","If T maps a complete metric space to itself with d(Tx,Ty) ≤ L·d(x,y) and L < 1, then T has exactly one fixed point x*, and xₙ₊₁ = T(xₙ) converges to it from any start."],["Error bounds","The error shrinks geometrically: d(xₙ,x*) ≤ Lⁿ/(1 − L) · d(x₁,x₀). You can know in advance how many steps you need."],["Why completeness matters","The iterates form a Cauchy sequence. In an incomplete space such as ℚ the limit may fall outside the space, and the theorem fails."]],
+watch:"For |k| < 1 the orange path spirals or steps into the crossing point; for |k| > 1 it flies away.",
+sum:["Contraction: distances shrink by a factor L < 1.","Complete space + contraction gives a unique fixed point.","Convergence is geometric: error ≈ Lⁿ."],
+app:{t:"How many iterations do I need?",d:"The smaller the contraction constant L, the faster the error falls. Choose a target accuracy and see where the error line crosses it.",par:[{k:"L",l:"L",min:.1,max:.95,v:.6,s:.05},{k:"e",l:"e₀",min:1,max:10,v:5,s:.5},{k:"t",l:"10⁻ᵗ",min:1,max:8,v:4,s:1}],
+calc:p=>{const tol=Math.pow(10,-p.t),n=Math.max(0,Math.ceil(Math.log(tol/p.e)/Math.log(p.L)));return{xr:[0,40],ser:[{fn:x=>p.e*Math.pow(p.L,x),c:"ac"},{fn:()=>tol,c:"ac2",dash:1,w:1.5,nr:1}],yl:"error",xl:"iteration n",rd:[["Error after n steps","e₀·Lⁿ"],["Steps for error ≤ 10⁻"+p.t,n+""]]}}},
+gen:[()=>{const k=pick([.5,.25,.75,.2]),c=ri(1,6);return{q:`Find the fixed point of T(x) = ${k}x + ${c}.`,a:c/(1-k),tol:.01,hint:"Solve x = kx + c.",sol:`x = c/(1 − k) = ${c/(1-k)}.`}},()=>{const L=pick([.5,.25,.1]),m=pick([3,4,5,6]),n=Math.ceil(+(m*Math.LN10/Math.log(1/L)).toFixed(9));return{q:`T is a contraction with L = ${L} and the starting error is 1. What is the smallest n with Lⁿ ≤ 10⁻${m}?`,a:n,tol:.01,hint:"Solve n ≥ m·ln 10 / ln(1/L).",sol:`n = ${n}.`}}]},
+
+fixed:{n:"Fixed points and Newton’s method",kw:["fixed point","newton","root finding","convergence rate","attractor","square root","cobweb"],fm:"x = g(x);  Newton for √a: g(x) = (x + a/x) / 2",
+intro:`A fixed point is a value that g leaves unchanged. Many equation solvers are fixed-point iterations in disguise: pick a start, apply g repeatedly, and see where it settles.`,
+par:[{k:"a",l:"a",min:1,max:16,v:2,s:.5},{k:"x0",l:"x₀",min:.5,max:8,v:6,s:.5}],
+facts:p=>{let x=p.x0;const r=Math.sqrt(p.a),o=[["Fixed point √a",f2(r)]];for(let i=1;i<=3;i++){x=(x+p.a/x)/2;o.push(["x"+i+" (error "+Math.abs(x-r).toExponential(1)+")",x.toFixed(6)])}o.push(["g′ at the fixed point","0 (superattracting)"]);return o},
+dr:(g,W,H,p,s)=>cob(g,W,H,x=>(x+p.a/x)/2,p.x0,Math.round(s*6),0,Math.max(8,p.x0+1)),
+th:[["Fixed points of g","x* is a fixed point when g(x*) = x*, where the graph of g meets the line y = x. It attracts nearby points when |g′(x*)| < 1 and repels them when |g′(x*)| > 1."],["Newton’s method","To solve h(x) = 0, iterate g(x) = x − h(x)/h′(x). With h = x² − a this is the ancient averaging rule (x + a/x)/2 for √a."],["Speed","Because g′(x*) = 0 here, the error is roughly squared each step: correct digits double. Plain contractions only gain a fixed number of digits per step."]],
+watch:"Newton’s orange path hits the crossing in a handful of steps.",
+sum:["Fixed point: g(x*) = x*, found where y = g(x) meets y = x.","Attracting when |g′(x*)| < 1.","Newton’s method converges quadratically near a simple root."],
+app:{t:"Square root on a calculator",d:"Compare Newton’s method with bisection for √a. The vertical axis is the base-10 log of the error, so −10 means ten correct digits.",par:[{k:"a",l:"a",min:1,max:16,v:2,s:.5},{k:"x0",l:"x₀",min:.5,max:8,v:6,s:.5}],
+calc:p=>{const r=Math.sqrt(p.a),nw=n=>{let x=p.x0;for(let i=0;i<Math.floor(n+1e-9);i++)x=(x+p.a/x)/2;return Math.log10(Math.abs(x-r)+1e-16)};return{xr:[0,8],ser:[{fn:nw,c:"ac"},{fn:n=>Math.log10((p.a+1)/2/Math.pow(2,Math.floor(n+1e-9))),c:"ac2"}],yl:"log₁₀ error (Newton blue, bisection orange)",xl:"iteration n",rd:[["Newton error after 5 steps",Math.pow(10,nw(5)).toExponential(1)],["Bisection error after 5 steps",((p.a+1)/2/32).toExponential(1)]]}}},
+gen:[()=>{const a=pick([2,5,10,7]),x=pick([2,3,4]);return{q:`One Newton step for √${a} from x₀ = ${x}: compute x₁ = (x₀ + ${a}/x₀)/2.`,a:(x+a/x)/2,tol:.01,hint:"Average x₀ and a/x₀.",sol:`(${x} + ${a}/${x})/2 = ${f2((x+a/x)/2)}.`}},()=>{const k=pick([.5,.25,.75,.2]),c=ri(1,6);return{q:`Find the fixed point of g(x) = ${k}x + ${c}.`,a:c/(1-k),tol:.01,hint:"Solve x = kx + c.",sol:`x = ${c/(1-k)}.`}}]},
+
+fractal:{n:"Fractals and self-similarity",kw:["fractal","sierpinski","koch","self-similar","dimension","chaos game","iterated function system","scaling"],fm:"D = ln N / ln(1/r)",
+intro:`A fractal repeats its own pattern at every scale. This one is the attractor of three contractions, each pulling points a fraction r toward one corner.`,
+par:[{k:"r",l:"r",min:.3,max:.7,v:.5,s:.01}],
+facts:p=>[["Maps in the system","3 contractions, ratio r = "+f2(p.r)],["Similarity dimension",p.r<=.5?f2(Math.log(3)/Math.log(1/p.r)):"copies overlap: at most 2"],["Area of the limit",p.r<.5?"zero":p.r==.5?"zero (Sierpinski triangle)":"fills a region"]],
+dr:(g,W,H,p,s)=>{const w=Math.min(W-24,(H-24)*1.1547),cx=W/2,y0=14,V=[[cx,y0],[cx-w/2,y0+w*.866],[cx+w/2,y0+w*.866]],n=Math.round(14000*s);let x=cx,y=y0+w*.5,q=11;g.fillStyle=C("ac");for(let i=0;i<n;i++){q=(q*16807)%2147483647;const v=V[Math.floor(q/2147483648*3)];x=v[0]+p.r*(x-v[0]);y=v[1]+p.r*(y-v[1]);if(i>20)g.fillRect(x,y,1.4,1.4)}g.fillStyle=C("mut");g.fillText(n+" points (chaos game)",8,16)},
+th:[["Self-similarity","A set made of N copies of itself, each scaled by r, has similarity dimension D = ln N / ln(1/r). The Sierpinski triangle has N = 3 and r = 1/2, so D ≈ 1.585: more than a line, less than a plane."],["Iterated function systems","Each rule is a contraction. By the Banach theorem on the space of compact sets with the Hausdorff metric, the system has a unique attractor: the fractal."],["The chaos game","Start anywhere, repeatedly jump a fraction r toward a randomly chosen corner. After a few steps the points are as close to the attractor as you like."]],
+watch:"Move the step slider: random-looking dots slowly reveal exact structure.",
+sum:["Fractal dimension D = ln N / ln(1/r) can be non-integer.","Attractor of contractions (IFS); unique by Banach.","Koch curve: infinite length, finite area."],
+app:{t:"Koch snowflake",d:"Each iteration replaces every edge by four edges one third as long. The perimeter grows without bound while the area stays finite.",par:[{k:"s",l:"side",min:1,max:10,v:3,s:.5},{k:"n",l:"n",min:0,max:10,v:4,s:1}],
+calc:p=>{const A0=Math.sqrt(3)/4*p.s*p.s,P=x=>3*p.s*Math.pow(4/3,x),A=x=>A0*(1+.6*(1-Math.pow(4/9,x)));return{xr:[0,10],ser:[{fn:P,c:"ac"},{fn:A,c:"ac2"}],marks:[{x:p.n,y:P(p.n),t:"P"},{x:p.n,y:A(p.n),t:"A"}],xl:"iteration n",yl:"perimeter (blue), area (orange)",rd:[["Perimeter",f2(P(p.n))],["Area",f2(A(p.n))],["Area limit",f2(1.6*A0)+" (finite)"],["Perimeter limit","infinite"]]}}},
+gen:[()=>{const o=pick([[3,2],[4,3],[8,3],[5,3],[2,2],[4,2]]);return{q:`A shape is made of ${o[0]} copies of itself, each scaled by 1/${o[1]}. What is its similarity dimension? (decimal)`,a:Math.log(o[0])/Math.log(o[1]),tol:.01,hint:"D = ln N / ln(scale factor).",sol:`ln ${o[0]} / ln ${o[1]} ≈ ${f2(Math.log(o[0])/Math.log(o[1]))}.`}},()=>{const L=ri(1,5)*3,n=ri(2,5),a=L*Math.pow(4/3,n);return{q:`A Koch curve starts with length ${L}. What is its length after ${n} iterations?`,a:a,tol:a*.005,hint:"Each iteration multiplies the length by 4/3.",sol:`${L}·(4/3)^${n} ≈ ${f2(a)}.`}}]},
+
+hilbert:{n:"Hilbert space and Fourier series",kw:["hilbert","inner product","orthogonal","fourier","projection","parseval","basis","l2"],fm:"⟨f,g⟩ = ∫ f·g dx;  ‖f‖² = Σ |cₖ|²;  square wave = Σ 4/(πk)·sin(kx)",
+intro:`A Hilbert space is a complete space with an inner product, so lengths and angles make sense even for functions. Fourier series project a function onto orthogonal waves.`,
+par:[{k:"N",l:"N",min:1,max:40,v:5,s:1}],
+f:(x,p)=>{let s=0;for(let j=0;j<p.N;j++){const k=2*j+1;s+=4/(Math.PI*k)*Math.sin(k*x)}return s},xr:[-6.3,6.3],
+facts:p=>{let mx=0;for(let i=1;i<400;i++)mx=Math.max(mx,T.hilbert.f(i/400*Math.PI,p));const e=hE(p.N);return[["Odd harmonics kept",p.N+" (up to k = "+(2*p.N-1)+")"],["Energy captured",f2(100*e)+"%"],["L² error ‖f − Sₙ‖",f2(Math.sqrt(Math.max(0,1-e)))],["Peak of Sₙ (target 1)",f2(mx)]]},
+th:[["Inner product and orthogonality","⟨f,g⟩ = ∫ f·g dx plays the role of the dot product. The waves sin(kx) are mutually orthogonal, so each coefficient can be found independently by projection."],["Best approximation and Parseval","The partial sum Sₙ is the closest point to f in the span of the first n waves (projection theorem). Energy adds up: ‖f‖² = Σ |cₖ|², and the error is the energy left out."],["Completeness","In L² the waves form a complete orthogonal basis, so Sₙ → f in norm. Pointwise, a jump causes the Gibbs overshoot of about 9% that never fades."]],
+watch:"More terms hug the square wave closer, but the overshoot at each jump stays.",
+sum:["Hilbert space = complete inner-product space.","Orthogonal projection gives the best approximation.","Parseval: energy in the function equals energy in the coefficients."],
+app:{t:"Compressing a signal",d:"Keeping only the strongest harmonics compresses a signal. See how many terms capture a chosen share of the energy.",par:[{k:"t",l:"%",min:80,max:99.9,v:95,s:.1}],
+calc:p=>{let n=1;while(hE(n)*100<p.t&&n<500)n++;return{xr:[1,40],ser:[{fn:x=>100*hE(Math.floor(x)),c:"ac"},{fn:()=>p.t,c:"ac2",dash:1,w:1.5}],marks:[{x:n,y:100*hE(n),t:n+" terms"}],xl:"harmonics kept",yl:"energy captured (%)",rd:[["Harmonics needed",n+""],["Energy lost",f2(100-100*hE(n))+"%"]]}}},
+gen:[()=>{const u=[ri(-4,4),ri(-4,4),ri(-4,4)],v=[ri(-4,4),ri(-4,4),ri(-4,4)];return{q:`Find the inner product ⟨u,v⟩ for u = (${u}) and v = (${v}).`,a:u[0]*v[0]+u[1]*v[1]+u[2]*v[2],tol:.01,hint:"Multiply matching components and add.",sol:`${u[0]*v[0]} + ${u[1]*v[1]} + ${u[2]*v[2]}.`}},()=>{const w=pick([[2,3,6,7],[1,4,8,9],[2,6,9,11],[4,4,7,9]]);return{q:`Find the norm ‖v‖ of v = (${w.slice(0,3)}).`,a:w[3],tol:.01,hint:"‖v‖ = √(v₁² + v₂² + v₃²).",sol:`√(${w[0]**2} + ${w[1]**2} + ${w[2]**2}) = ${w[3]}.`}}]},
+
+betti:{n:"Betti numbers and topology",kw:["betti","homology","topology","euler characteristic","persistent homology","holes","torus","simplicial complex"],fm:"χ = b₀ − b₁ + b₂ = V − E + F",
+intro:`Betti numbers count holes: b₀ pieces, b₁ loops, b₂ voids. Connect nearby points into a growing network and watch loops appear and disappear.`,
+par:[{k:"e",l:"ε",min:.1,max:2.5,v:.6,s:.02},{k:"z",l:"η",min:0,max:.4,v:.1,s:.02}],
+facts:p=>{const b=bet(cpts(p.z),p.e);return[["Vertices / edges / triangles",b.V+" / "+b.E+" / "+b.T],["Euler characteristic",b.V-b.E+b.T+""],["b₀ (components)",b.b0+""],["b₁ (loops)",b.b1+""]]},
+dr:(g,W,H,p,s)=>{const P=cpts(p.z),e=p.e*s,k=Math.min(W,H)/2/1.7,X=i=>W/2+P[i][0]*k,Y=i=>H/2-P[i][1]*k,n=P.length,b=bet(P,e);g.fillStyle=C("ac");g.globalAlpha=.13;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let l=j+1;l<n;l++)if(dd(P,i,j)<=e&&dd(P,i,l)<=e&&dd(P,j,l)<=e){g.beginPath();g.moveTo(X(i),Y(i));g.lineTo(X(j),Y(j));g.lineTo(X(l),Y(l));g.fill()}g.globalAlpha=1;g.strokeStyle=C("ac");g.lineWidth=1.5;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(dd(P,i,j)<=e){g.beginPath();g.moveTo(X(i),Y(i));g.lineTo(X(j),Y(j));g.stroke()}g.fillStyle=C("ac2");for(let i=0;i<n;i++){g.beginPath();g.arc(X(i),Y(i),4,0,7);g.fill()}g.fillStyle=C("ink");g.fillText("ε = "+f2(e)+"   b₀ = "+b.b0+"   b₁ = "+b.b1,8,16)},
+th:[["Counting holes","b₀ is the number of connected pieces, b₁ the number of independent loops, b₂ the number of enclosed voids. A circle has (1, 1), a sphere (1, 0, 1), a torus (1, 2, 1)."],["Euler characteristic","The alternating sum b₀ − b₁ + b₂ equals V − E + F for any decomposition into vertices, edges and faces. A convex polyhedron always gives 2."],["Persistent homology","Join points closer than ε and track the Betti numbers as ε grows. Features that last across a wide range of ε are real structure; short-lived ones are noise."]],
+watch:"A single loop appears once the ring closes, then gets filled in when ε is large.",
+sum:["b₀, b₁, b₂ count pieces, loops and voids.","χ = Σ(−1)ᵏ bₖ = V − E + F.","Persistence separates lasting holes from noise."],
+app:{t:"Does this data contain a loop?",d:"Sample points lie near a circle. Track b₀ and b₁ as the connection radius grows: the loop that lives longest is the signal.",par:[{k:"z",l:"η",min:0,max:.4,v:.1,s:.02}],
+calc:p=>{const P=cpts(p.z),B=[];for(let i=0;i<=100;i++)B.push(bet(P,i*.025));const at=x=>B[Math.min(100,Math.round(x/.025))];let a=-1,b=-1;B.forEach((q,i)=>{if(q.b1>0){if(a<0)a=i;b=i}});return{xr:[0,2.5],ser:[{fn:x=>at(x).b0,c:"ac"},{fn:x=>at(x).b1,c:"ac2"}],xl:"connection radius ε",yl:"b₀ (blue), b₁ (orange)",rd:[["Loop appears at ε",a<0?"never":f2(a*.025)],["Loop disappears at ε",a<0?"never":f2(b*.025)],["Loop lifetime",a<0?"0":f2((b-a)*.025)]]}}},
+gen:[()=>{const g=ri(0,5);return{q:`A closed orientable surface has genus ${g} (${g} handles). What is its first Betti number b₁?`,a:2*g,tol:.01,hint:"A torus (genus 1) has b₁ = 2.",sol:`b₁ = 2g = ${2*g}.`}},()=>{const V=ri(4,9),E=V-1+ri(1,4);return{q:`A connected graph has ${V} vertices and ${E} edges. What is b₁ (independent loops)?`,a:E-V+1,tol:.01,hint:"b₁ = E − V + 1 for a connected graph.",sol:`${E} − ${V} + 1 = ${E-V+1}.`}},()=>{const o=pick([[4,6],[5,8],[6,9],[8,12],[12,30]]);return{q:`A convex polyhedron has ${o[0]} vertices and ${o[1]} edges. How many faces does it have?`,a:2-o[0]+o[1],tol:.01,hint:"V − E + F = 2.",sol:`F = 2 − ${o[0]} + ${o[1]} = ${2-o[0]+o[1]}.`}}]}
+});
+const exHtml=L=>L?`<div class='chips'><b class='note'>Examples:</b>${L.map((e,i)=>`<button class='chip' data-ex='${i}'>${e[0]}</button>`).join('')}</div><p class='note' id='exn'></p>`:'';
+const exBind=(el,L,o,again)=>el.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=L[b.dataset.ex];Object.assign(o,e[1]);again();const n=$('#exn');if(n)n.textContent=e[2]});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EX={
+quad:[['Two roots',{a:1,b:-2,c:-3},'x² − 2x − 3 crosses the axis at −1 and 3.'],['Double root',{a:1,b:-4,c:4},'Discriminant 0: the vertex just touches the axis at x = 2.'],['No real roots',{a:1,b:0,c:2},'The parabola floats above the axis, so D < 0.'],['Opens downward',{a:-1,b:2,c:3},'a < 0 gives a maximum at the vertex.']],
+sine:[['Basic sine',{A:1,B:1,C:0,D:0},'Amplitude 1, period 2π.'],['Taller and faster',{A:3,B:2,C:0,D:0},'Amplitude 3, period π.'],['Phase shifted',{A:2,B:1,C:1.5,D:0},'The wave starts 1.5 units to the left.'],['Raised midline',{A:1.5,B:1.5,C:0,D:2},'It oscillates around y = 2.']],
+expo:[['Steady growth',{a:1,k:.5},'Doubles every ln 2 / 0.5 ≈ 1.39 units.'],['Fast growth',{a:.5,k:1},'A larger k makes the curve climb steeply.'],['Decay',{a:3,k:-.6},'k < 0: the quantity halves repeatedly.'],['Nearly flat',{a:2,k:.1},'Small k grows very slowly.']],
+der:[['Two turning points',{a:.5,b:3},'f′ = 0 at two places: a hill and a valley.'],['Single flat spot',{a:.5,b:0},'f = ax³ has slope 0 only at x = 0, an inflection.'],['Deep wiggle',{a:.3,b:6},'Large b pushes the turning points apart.'],['Steep cubic',{a:1.5,b:1},'A large a makes the ends shoot up and down.']],
+nor:[['Standard normal',{m:0,s:1},'Mean 0, standard deviation 1.'],['Wider',{m:0,s:2},'Larger σ spreads the curve and lowers the peak.'],['Narrow and tall',{m:1,s:.5},'Small σ concentrates values near the mean.'],['Shifted',{m:-2,s:1},'Changing μ slides the curve without changing its shape.']],
+metric:[['Taxicab (p = 1)',{q:1,r:2,bx:2,by:1},'The ball is a diamond; d₁(A,B) = 3.'],['Euclidean (p = 2)',{q:2,r:2,bx:2,by:1},'The familiar round circle.'],['Near-max (p = 10)',{q:10,r:2,bx:2,by:1},'The ball is almost a square: the max metric.'],['B just outside',{q:2,r:2.2,bx:2,by:1},'d₂(A,B) = 2.236 > 2.2, so B is outside the ball.']],
+contract:[['Fast contraction',{k:.3,c:1,x0:-4},'L = 0.3 homes in within a few steps.'],['Slow contraction',{k:.9,c:.5,x0:-4},'L = 0.9 is still a contraction, but needs many steps.'],['Oscillating',{k:-.8,c:1,x0:4},'Negative k spirals in, alternating sides.'],['Not a contraction',{k:1.2,c:0,x0:.5},'L > 1: the iterates run away from the fixed point.']],
+fixed:[['√2 from far away',{a:2,x0:6},'Even a poor start converges in a few steps.'],['√9',{a:9,x0:1},'Newton’s method lands near 3 quickly.'],['√16 from 1',{a:16,x0:1},'The first step overshoots, then it settles.'],['√5 close start',{a:5,x0:2},'A good start gives about 6 correct digits by step 3.']],
+fractal:[['Sierpinski (r = 0.5)',{r:.5},'Dimension ln 3 / ln 2 ≈ 1.585.'],['Sparse (r = 0.4)',{r:.4},'Smaller r leaves bigger gaps; D ≈ 1.20.'],['Very sparse (r = 0.3)',{r:.3},'The copies become dust-like; D ≈ 0.91.'],['Overlapping (r = 0.65)',{r:.65},'Copies overlap and the set fills a region.']],
+hilbert:[['One harmonic',{N:1},'Just a sine wave, 81% of the energy.'],['Three harmonics',{N:3},'The corners start to square up.'],['Ten harmonics',{N:10},'Very close, with a visible Gibbs overshoot.'],['Thirty harmonics',{N:30},'The overshoot stays near 9% of the jump.']],
+betti:[['Isolated points',{e:.2,z:.05},'ε is too small: 18 components, no loops.'],['Ring closes',{e:.5,z:.05},'Neighbours connect: b₀ = 1, b₁ = 1.'],['Loop fills in',{e:1.9,z:.05},'Triangles fill the hole, so b₁ drops to 0.'],['Noisy ring',{e:.6,z:.3},'Noise makes the structure messier.']]};
+const AEX={
+quad:[['Free throw',{v:7,h:2},'Released 2 m up with a 7 m/s upward speed: a short flight.'],['Cliff throw',{v:10,h:25},'Thrown from a 25 m cliff, it keeps flying long after the peak.'],['Ground launch',{v:20,h:0},'Time of flight is 2v/9.8, and the peak is v²/19.6.']],
+sine:[['Piano tuning',{f1:6,f2:6.5},'Two strings half a hertz apart beat twice per second.'],['Strong beats',{f1:5,f2:7},'A 2 Hz difference gives rapid pulsing.'],['In tune',{f1:6,f2:6},'Equal frequencies: no beats, just louder sound.']],
+expo:[['Savings account',{P:1000,r:5,y:20},'5% for 20 years roughly 2.65× your money.'],['High yield',{P:2000,r:12,y:30},'Compounding dominates over decades.'],['Short term',{P:500,r:3,y:10},'Over a short time, all three methods are close.']],
+der:[['Smooth start',{a:.5,b:3,T:3},'Velocity is s′(t); at t = 3 the car is slowing.'],['Braking',{a:.3,b:6,T:4},'Velocity dips below zero: the car reverses.'],['Accelerating',{a:1.5,b:1,T:5},'Positive acceleration keeps raising velocity.']],
+nor:[['Top 10%',{m:65,s:12,c:80},'A cutoff 1.25σ above the mean leaves about 10% above it.'],['Tight class',{m:70,s:5,c:75},'With a small σ, 75 is already 1σ above.'],['Hard exam',{m:50,s:15,c:80},'A cutoff 2σ above the mean is rare.']],
+metric:[['Square block',{dx:5,dy:5},'Streets: 10. Straight line: 7.07.'],['Long avenue',{dx:10,dy:2},'Little gap between 12 and 10.2.'],['3-4-5 triangle',{dx:3,dy:4},'Streets 7, straight 5, max-metric 4.']],
+contract:[['Fast (L = 0.2)',{L:.2,e:5,t:6},'Error shrinks fivefold per step.'],['Slow (L = 0.9)',{L:.9,e:5,t:6},'Needs more than 100 steps.'],['Balanced (L = 0.6)',{L:.6,e:5,t:4},'About 20 steps for 4 digits.']],
+fixed:[['Calculator √2',{a:2,x0:1},'Five steps give full double precision.'],['√10',{a:10,x0:5},'Starting from 5 still converges fast.'],['Poor start',{a:2,x0:8},'Early steps halve the error, then it accelerates.']],
+fractal:[['Small snowflake',{s:2,n:3},'The perimeter grows by 4/3 each step.'],['Deep iteration',{s:3,n:8},'Perimeter keeps growing; area levels off.'],['Unit side',{s:1,n:5},'Area tends to 8/5 of the starting triangle.']],
+hilbert:[['Quick and rough',{t:90},'A few harmonics hold most of the energy.'],['Standard quality',{t:95},'Typical lossy compression.'],['High fidelity',{t:99},'Each extra percent costs many more terms.']],
+betti:[['Clean ring',{z:0},'The loop is born and dies cleanly.'],['Slight noise',{z:.1},'The long bar is still clearly visible.'],['Heavy noise',{z:.35},'The loop lifetime shrinks and gets harder to detect.']]};
+const GLOS=[
+{t:'Derivative',a:['slope','rate of change','tangent'],d:'The instantaneous rate of change of a function: the slope of its tangent line.',f:'f′(x) = lim<sub>h→0</sub> (f(x+h) − f(x))/h',e:'For f(x) = x³, f′(x) = 3x², so the slope at x = 2 is 12.',k:'der',l:'x^3-3*x'},
+{t:'Integral',a:['area','antiderivative','integration'],d:'Accumulated area under a curve. The fundamental theorem links it to antiderivatives.',f:'∫ₐᵇ f(x)dx = F(b) − F(a)',e:'∫₀¹ x² dx = 1/3.',l:'x^2'},
+{t:'Limit',a:['continuity','epsilon delta'],d:'The value a function approaches as its input approaches a point. Continuity means the limit equals the value.',f:'lim<sub>x→a</sub> f(x) = L',e:'lim<sub>x→0</sub> sin(x)/x = 1.',l:'sin(x)/x'},
+{t:'Taylor series',a:['series','power series','approximation'],d:'Approximates a smooth function near a point by a polynomial built from its derivatives.',f:'f(x) = Σ f⁽ⁿ⁾(a)(x−a)ⁿ / n!',e:'eˣ = 1 + x + x²/2! + x³/3! + …',l:'exp(x)'},
+{t:'Geometric series',a:['sequence','convergence','sum'],d:'A sum where each term is a constant multiple of the previous one. It converges when |r| < 1.',f:'Σ arⁿ = a / (1 − r)',e:'1 + 1/2 + 1/4 + … = 2.',k:'contract'},
+{t:'Matrix',a:['linear algebra','linear map'],d:'A rectangular array of numbers that represents a linear transformation.',f:'(AB)ᵢⱼ = Σ AᵢₖBₖⱼ',e:'Rotation by θ: [cos θ, −sin θ; sin θ, cos θ].'},
+{t:'Eigenvalue',a:['eigenvector','spectrum'],d:'A scalar λ for which a matrix only stretches some vector v without turning it.',f:'Av = λv,  det(A − λI) = 0',e:'A = [2 0; 0 3] has eigenvalues 2 and 3.'},
+{t:'Determinant',d:'A number giving the signed area or volume scaling of a matrix; it is zero when the matrix is not invertible.',f:'det [a b; c d] = ad − bc',e:'det [1 2; 3 4] = −2.'},
+{t:'Vector',a:['dot product','norm','inner product'],d:'A quantity with magnitude and direction. The dot product measures alignment.',f:'u·v = Σ uᵢvᵢ = ‖u‖‖v‖cos θ',e:'(1,2,3)·(4,5,6) = 32.',k:'hilbert'},
+{t:'Logarithm',a:['log','ln'],d:'The inverse of exponentiation: it answers “to what power?”.',f:'log_b(y) = x ⇔ bˣ = y',e:'log₂ 8 = 3.',k:'expo',l:'log(x)'},
+{t:'Probability',a:['random','expectation','variance','statistics'],d:'A number from 0 to 1 measuring how likely an event is.',f:'E[X] = Σ x·P(x),  Var X = E[X²] − E[X]²',e:'A fair die has E[X] = 3.5.',k:'nor'},
+{t:'Combinations',a:['permutation','counting','factorial','binomial'],d:'The number of ways to choose r items from n without regard to order.',f:'C(n,r) = n! / (r!(n−r)!)',e:'C(5,2) = 10.'},
+{t:'Complex number',a:['imaginary','euler','euler identity'],d:'A number a + bi with i² = −1. Multiplying rotates and scales in the plane.',f:'e^(iθ) = cos θ + i sin θ',e:'Euler’s identity: e^(iπ) + 1 = 0.'},
+{t:'Prime number',a:['number theory','divisibility','modular arithmetic'],d:'An integer above 1 whose only divisors are 1 and itself. Every integer factors uniquely into primes.',f:'a ≡ b (mod n) ⇔ n divides a − b',e:'2, 3, 5, 7, 11, 13 …'},
+{t:'Fibonacci',a:['golden ratio','recurrence'],d:'Each term is the sum of the previous two; ratios of neighbours approach the golden ratio.',f:'Fₙ = Fₙ₋₁ + Fₙ₋₂,  φ = (1+√5)/2',e:'1, 1, 2, 3, 5, 8, 13 …'},
+{t:'Pythagorean theorem',a:['pythagoras','right triangle','euclidean distance'],d:'In a right triangle the squares on the legs add up to the square on the hypotenuse.',f:'a² + b² = c²',e:'3² + 4² = 5².',k:'metric'},
+{t:'Differential equation',a:['ode','growth model'],d:'An equation relating a function to its derivatives. Many laws of nature take this form.',f:'y′ = ky ⇒ y = C·e^(kx)',e:'Population growth and radioactive decay.',k:'expo'},
+{t:'Graph theory',a:['graph','network','vertices','edges'],d:'The study of vertices joined by edges. Independent loops are counted by b₁ = E − V + C.',f:'Σ deg(v) = 2E',e:'A triangle has V = 3, E = 3, so b₁ = 1.',k:'betti'},
+{t:'Group',a:['symmetry','abstract algebra'],d:'A set with an operation that is associative, has an identity and has inverses. It encodes symmetry.',f:'(a·b)·c = a·(b·c)',e:'Rotations of a square form a group of order 4.'},
+{t:'Compactness',a:['compact','bounded','closed'],d:'A space is compact if every open cover has a finite subcover. In ℝⁿ this means closed and bounded.',f:'[0,1] is compact; (0,1) is not',e:'A continuous function on a compact set attains its maximum.'},
+{t:'Hausdorff dimension',a:['box counting','scaling','self similarity'],d:'A measure of the roughness of a set; fractals can have non-integer dimension.',f:'D = lim ln N(ε) / ln(1/ε)',e:'The Koch curve has D = ln 4 / ln 3 ≈ 1.26.',k:'fractal'},
+{t:'Convolution',a:['filter','kernel','image processing','sobel'],d:'Slide a small kernel over data and take weighted sums. It blurs, sharpens and detects edges in images.',f:'(f∗g)(x) = Σ f(i)·g(x−i)',e:'A 3×3 box blur averages nine neighbours.'},
+{t:'Fourier transform',a:['frequency','harmonic','spectrum'],d:'Rewrites a signal as a sum of waves, revealing its frequencies.',f:'f̂(ω) = ∫ f(x) e^(−iωx) dx',e:'A square wave is a sum of odd sine harmonics.',k:'hilbert'},
+{t:'Normal distribution',a:['bell curve','gaussian','z-score'],d:'The bell-shaped distribution that arises when many small independent effects add up.',f:'z = (x − μ)/σ',e:'About 95% of values lie within 2σ.',k:'nor'}
+];
+const S={cust:[],ds:.3,t:"quad",tab:"kw",P:{},A:{},x:0,seen:new Set(["quad"]),solved:0,tried:0,prob:null,d1:false,notes:"",play:false,found:null};
+const tabs=[["kw","Keywords & content"],["viz","Visualization"],["demo","Demo"],["lab","Function lab"],["th","Theory"],["app","Application"],["img","Image analysis"],["pr","Problems"],["sm","Summary"]];
+try{S.notes=localStorage.getItem("mathdash-notes")||""}catch(e){}
+
+function plot(cv,series,o){
+ const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;
+ const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);
+ const W=r.width,H=r.height,m={l:46,r:12,t:12,b:30},[x0,x1]=o.xr,N=320;
+ const col=c=>css("--"+(c||"ac")),pts=series.map(s=>{const a=[];for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N;a.push([x,s.fn(x)])}return a});
+ let lo=0,hi=0;
+ if(o.yr)[lo,hi]=o.yr;else{pts.forEach((a,i)=>{if(!series[i].nr)a.forEach(([,y])=>{if(isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}})});const p=(hi-lo)*.1||1;if(lo<0)lo-=p;hi+=p}
+ const X=x=>m.l+(x-x0)/(x1-x0)*(W-m.l-m.r),Y=y=>H-m.b-(y-lo)/(hi-lo)*(H-m.t-m.b);
+ const tk=(a,b)=>{const raw=(b-a)/6,e=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,5,10].map(k=>k*e).find(s=>s>=raw),out=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)out.push(+v.toFixed(8));return out};
+ g.font="12px 'Hanken Grotesk',sans-serif";g.lineWidth=1;g.fillStyle=col("mut");
+ tk(x0,x1).forEach(v=>{g.strokeStyle=col("line");g.beginPath();g.moveTo(X(v),m.t);g.lineTo(X(v),H-m.b);g.stroke();g.textAlign="center";g.fillText(+v.toFixed(2),X(v),H-m.b+16)});
+ tk(lo,hi).forEach(v=>{g.strokeStyle=col("line");g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(W-m.r,Y(v));g.stroke();g.textAlign="right";g.fillText(+v.toFixed(2),m.l-6,Y(v)+4)});
+ g.strokeStyle=col("ink");g.lineWidth=1.5;g.beginPath();if(lo<0&&hi>0){g.moveTo(m.l,Y(0));g.lineTo(W-m.r,Y(0))}if(x0<0&&x1>0){g.moveTo(X(0),m.t);g.lineTo(X(0),H-m.b)}g.stroke();
+ g.save();g.beginPath();g.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b);g.clip();
+ series.forEach((s,i)=>{
+  if(s.fill){const[a,b]=s.fill;g.fillStyle=col(s.c);g.globalAlpha=.25;g.beginPath();g.moveTo(X(a),Y(0));for(let j=0;j<=80;j++){const x=a+(b-a)*j/80;g.lineTo(X(x),Y(s.fn(x)))}g.lineTo(X(b),Y(0));g.fill();g.globalAlpha=1}
+  g.strokeStyle=col(s.c);g.lineWidth=s.w||2.5;g.globalAlpha=s.al||1;g.setLineDash(s.dash?[6,5]:[]);g.beginPath();let on=false;
+  pts[i].forEach(([x,y])=>{if(!isFinite(y)){on=false;return}on?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y));on=true});g.stroke();g.setLineDash([]);g.globalAlpha=1});
+ (o.marks||[]).forEach(k=>{g.fillStyle=col("ac2");g.strokeStyle=col("ink");g.lineWidth=1.5;g.beginPath();g.arc(X(k.x),Y(k.y),5,0,7);g.fill();g.stroke();if(k.t){g.fillStyle=col("ink");g.textAlign="left";g.fillText(k.t,X(k.x)+8,Y(k.y)-8)}});
+ g.restore();g.fillStyle=col("mut");g.textAlign="center";if(o.xl)g.fillText(o.xl,(W+m.l)/2,H-2);
+ if(o.yl){g.save();g.translate(11,H/2);g.rotate(-Math.PI/2);g.fillText(o.yl,0,0);g.restore()}
+}
+function sliders(box,par,obj,cb){box.innerHTML="";par.forEach(q=>{if(obj[q.k]==null)obj[q.k]=q.v;const w=document.createElement("label");w.className="sl";w.innerHTML=`<span>${q.l}</span><input type="range" min="${q.min}" max="${q.max}" step="${q.s}" value="${obj[q.k]}"><b>${obj[q.k]}</b>`;const i=w.querySelector("input"),b=w.querySelector("b");i.oninput=()=>{obj[q.k]=+i.value;b.textContent=i.value;cb()};box.append(w)})}
+const dl=a=>"<dl>"+a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")+"</dl>";
+const cur=()=>T[S.t],PP=()=>S.P[S.t]||(S.P[S.t]={}),AA=()=>S.A[S.t]||(S.A[S.t]={});
+
+function rKw(){
+ const t=cur(),el=$("#kw");
+ el.innerHTML=`<div class="two"><div class="card"><h2>Enter keywords</h2><p class="note">Type a math word or phrase, such as “slope”, “bell curve” or “compound interest”.</p>
+ <div class="row"><input type="text" id="kin" placeholder="e.g. tangent, wave, probability" style="flex:1;min-width:160px"><button class="btn" id="kgo">Generate content</button></div>
+ <div id="kres"></div><h3>Or start from a keyword</h3><div class="chips">${Object.keys(T).flatMap(k=>T[k].kw.map(w=>`<button class="chip" data-t="${k}">${w}</button>`)).join("")}</div></div>
+ <div class="card"><h2>${t.n}</h2><div class="fm">${t.fm}</div><p>${t.intro}</p><h3>Key terms</h3><div class="chips">${t.kw.map(w=>`<span class="chip">${w}</span>`).join("")}</div>
+ <h3>Where to go next</h3><ul><li>Visualization: reshape the graph with sliders.</li><li>Demo: trace a point and its tangent.</li><li>Problems: test yourself.</li></ul></div></div>
+ <div class="card" style="margin-top:16px"><h2>My notes</h2><p class="note">Write your own explanation. It appears in the Summary tab.</p><textarea id="nt" placeholder="In my own words…">${S.notes}</textarea></div>`;
+ const go=()=>{const w=$("#kin").value.toLowerCase().split(/[\s,]+/).filter(x=>x.length>2);
+  const sc=Object.keys(T).map(k=>[k,w.reduce((s,x)=>s+T[k].kw.filter(y=>y.includes(x)||x.includes(y)).length+(T[k].n.toLowerCase().includes(x)?1:0),0)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]);
+  $("#kres").innerHTML=sc.length?`<p><b>Best matches</b></p><div class="chips">${sc.map(([k])=>`<button class="chip" data-t="${k}">${T[k].n}</button>`).join("")}</div>`:`<p class="bad">No match for those words.</p><p class="note">Try one of the keywords below.</p>`;
+  bind()};
+ const bind=()=>el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>setT(b.dataset.t));
+ $("#kgo").onclick=go;$("#kin").onkeydown=e=>{if(e.key=="Enter")go()};bind();
+ $("#nt").oninput=e=>{S.notes=e.target.value;try{localStorage.setItem("mathdash-notes",S.notes)}catch(x){}};
+}
+function rViz(){
+ const t=cur(),p=PP(),el=$("#viz");
+ el.innerHTML=`${exHtml(EX[S.t])}<div class="grid"><div class="card"><h2>Parameters</h2><div id="sl"></div><label class="row" ${t.dr?"hidden":""}><input type="checkbox" id="d1" ${S.d1?"checked":""}> Show derivative f′(x)</label><button class="btn alt" id="rs">Reset sliders</button></div><div><canvas id="cv" aria-label="Graph of ${t.n}"></canvas><div class="card" style="margin-top:12px"><div class="fm">${t.fm}</div><div id="ft"></div></div></div></div>`;
+ const draw=()=>{if(t.dr){cvd($("#cv"),t,p,1);$("#ft").innerHTML=dl(t.facts(p));return}const ser=[{fn:x=>t.f(x,p),c:"ac"}];if(S.d1)ser.push({fn:x=>dv(t.f,x,p),c:"ac2",dash:1,w:2});plot($("#cv"),ser,{xr:t.xr});$("#ft").innerHTML=dl(t.facts(p))};
+ sliders($("#sl"),t.par,p,draw);$("#d1").onchange=e=>{S.d1=e.target.checked;draw()};
+ $("#rs").onclick=()=>{S.P[S.t]={};rViz()};draw();exBind(el,EX[S.t]||[],p,rViz);
+}
+function rDemo(){
+ const t=cur(),p=PP(),el=$("#demo");t.par.forEach(q=>{if(p[q.k]==null)p[q.k]=q.v});if(t.dr)return rDemoD(t,p);
+ const[a,b]=t.xr;if(S.x<a||S.x>b)S.x=a+(b-a)*.3;
+ el.innerHTML=`${exHtml(EX[S.t])}<div class="grid"><div class="card"><h2>Trace the curve</h2><label class="sl" style="grid-template-columns:20px 1fr 52px"><span>x</span><input type="range" id="dx" min="${a}" max="${b}" step="0.05" value="${S.x}"><b id="dxv"></b></label><div class="row"><button class="btn" id="pl">${S.play?"Pause":"Play"}</button></div><div id="dr"></div><p class="note"><b>What to notice:</b> ${t.watch}</p></div><canvas id="cv"></canvas></div>`;
+ const draw=()=>{const y=t.f(S.x,p),s=dv(t.f,S.x,p);plot($("#cv"),[{fn:x=>t.f(x,p),c:"ac"},{fn:x=>y+s*(x-S.x),c:"ac2",dash:1,w:2,nr:1}],{xr:t.xr,marks:[{x:S.x,y,t:"("+f2(S.x)+", "+f2(y)+")"}]});$("#dxv").textContent=f2(S.x);$("#dx").value=S.x;$("#dr").innerHTML=dl([["x",f2(S.x)],["f(x)",f2(y)],["Slope f′(x)",f2(s)],["Tangent line","y = "+f2(s)+"(x − "+f2(S.x)+") + "+f2(y)]])};
+ $("#dx").oninput=e=>{S.x=+e.target.value;draw()};
+ $("#pl").onclick=e=>{S.play=!S.play;e.target.textContent=S.play?"Pause":"Play";if(S.play)tick()};
+ const tick=()=>{if(!S.play||S.tab!="demo")return;S.x+= (b-a)/400;if(S.x>b)S.x=a;draw();requestAnimationFrame(tick)};
+ draw();if(S.play)tick();exBind(el,EX[S.t]||[],p,rDemo);
+}
+function rTh(){
+ const t=cur(),p=PP();t.par.forEach(q=>{if(p[q.k]==null)p[q.k]=q.v});
+ $("#th").innerHTML=`<div class="two"><div class="card"><h2>${t.n}: the ideas</h2><div class="fm">${t.fm}</div><p>${t.intro}</p>${t.th.map(([h,x])=>`<h3>${h}</h3><p>${x}</p>`).join("")}</div><div class="card"><h2>Properties of your current curve</h2><p class="note">Computed from the slider values on the Visualization tab.</p>${dl(t.facts(p))}<canvas id="cv" style="height:220px"></canvas></div></div>`;
+ t.dr?cvd($("#cv"),t,p,1):plot($("#cv"),[{fn:x=>t.f(x,p),c:"ac"}],{xr:t.xr});
+}
+function rApp(){
+ const t=cur(),ap=t.app,a=AA(),el=$("#app");
+ el.innerHTML=`${exHtml(AEX[S.t])}<div class="grid"><div class="card"><h2>${ap.t}</h2><p>${ap.d}</p><div id="sl"></div><div id="rd"></div></div><canvas id="cv" style="height:380px"></canvas></div>`;
+ const draw=()=>{const r=ap.calc(a);plot($("#cv"),r.ser,{xr:r.xr,marks:r.marks,xl:r.xl,yl:r.yl});$("#rd").innerHTML=dl(r.rd)};
+ sliders($("#sl"),ap.par,a,draw);draw();exBind(el,AEX[S.t]||[],a,rApp);
+}
+function newProb(){const g=pick(cur().gen)();g.done=false;S.prob=g}
+function rPr(){
+ if(!S.prob||S.prob.t!=S.t){newProb();S.prob.t=S.t}
+ const g=S.prob;
+ $("#pr").innerHTML=`<div class="card" style="max-width:720px"><h2>Practice: ${cur().n}</h2><p class="q">${g.q}</p><div class="row"><input type="text" id="an" inputmode="decimal" placeholder="Your answer" style="width:180px"><button class="btn" id="ck">Check</button><button class="btn alt" id="hn">Hint</button><button class="btn alt" id="sl2">Show solution</button><button class="btn alt" id="nx">New problem</button></div><p id="fb" aria-live="polite"></p><p class="note">Solved ${S.solved} of ${S.tried} attempted problems this session.</p></div>`;
+ const fb=$("#fb");
+ $("#ck").onclick=()=>{const v=parseFloat($("#an").value.replace("−","-").replace(",","."));if(isNaN(v)){fb.innerHTML=`<span class="bad">Enter a number, for example 3.5.</span>`;return}
+  if(!g.att){g.att=1;S.tried++}
+  if(Math.abs(v-g.a)<=g.tol){fb.innerHTML=`<span class="ok">Correct.</span> ${g.sol}`;if(!g.done)S.solved++;g.done=true}else fb.innerHTML=`<span class="bad">Not quite.</span> Try the hint, or check your arithmetic.`;
+  fb.nextElementSibling.textContent=`Solved ${S.solved} of ${S.tried} attempted problems this session.`};
+ $("#hn").onclick=()=>fb.innerHTML=`<b>Hint:</b> ${g.hint}`;
+ $("#sl2").onclick=()=>fb.innerHTML=`<b>Solution:</b> ${g.sol} Answer: ${f2(g.a)}`;
+ $("#nx").onclick=()=>{S.prob=null;rPr()};$("#an").onkeydown=e=>{if(e.key=="Enter")$("#ck").click()};
+}
+function sumText(){const t=cur();return `${t.n}\n${t.fm}\n`+t.sum.map(s=>"• "+s).join("\n")+`\nProblems solved: ${S.solved}/${S.tried}`+(S.notes?`\nMy notes: ${S.notes}`:"")}
+function rSm(){
+ const t=cur();
+ $("#sm").innerHTML=`<div class="two"><div class="card"><h2>${t.n}</h2><div class="fm">${t.fm}</div><h3>Key takeaways</h3><ul>${t.sum.map(s=>`<li>${s}</li>`).join("")}</ul><h3>Your notes</h3><p>${S.notes?S.notes.replace(/</g,"&lt;"):`<span class="note">No notes yet. Add some on the Keywords tab.</span>`}</p><div class="row"><button class="btn" id="cp">Copy summary</button><span id="cm" class="note"></span></div></div>
+ <div class="card"><h2>Session progress</h2>${dl([["Topics explored",[...S.seen].map(k=>T[k].n).join(", ")],["Problems solved",S.solved+" of "+S.tried+" attempted"]])}<h3>All topics</h3><ul>${Object.values(T).map(x=>`<li><b>${x.n}</b>: <i>${x.fm}</i></li>`).join("")}</ul></div></div>`;
+ $("#cp").onclick=()=>{navigator.clipboard.writeText(sumText()).then(()=>$("#cm").textContent="Copied.",()=>$("#cm").textContent="Copy failed. Select the text manually.")};
+}
+function rDemoD(t,p){$("#demo").innerHTML=`${exHtml(EX[S.t])}<div class="grid"><div class="card"><h2>Build it step by step</h2><label class="sl" style="grid-template-columns:44px 1fr 44px"><span>step</span><input type="range" id="ds" min="0" max="1" step="0.01" value="${S.ds}"><b id="dsv"></b></label><div class="row"><button class="btn" id="pl">${S.play?"Pause":"Play"}</button></div><div id="sl"></div><p class="note"><b>What to notice:</b> ${t.watch}</p></div><canvas id="cv"></canvas></div>`;
+ const draw=()=>{cvd($("#cv"),t,p,S.ds);$("#dsv").textContent=Math.round(S.ds*100)+"%";$("#ds").value=S.ds};
+ sliders($("#sl"),t.par,p,draw);$("#ds").oninput=e=>{S.ds=+e.target.value;draw()};
+ const tick=()=>{if(!S.play||S.tab!="demo")return;S.ds=Math.min(1,S.ds+.005);draw();if(S.ds>=1){S.play=false;$("#pl").textContent="Play";return}requestAnimationFrame(tick)};
+ $("#pl").onclick=e=>{S.play=!S.play;e.target.textContent=S.play?"Pause":"Play";if(S.play){if(S.ds>=1)S.ds=0;tick()}};draw();if(S.play)tick();exBind($("#demo"),EX[S.t]||[],p,()=>rDemoD(t,p))}
+const IM={mode:"bin",blur:1,th:128,auto:true,dark:false,noise:25,src:null,samp:true};
+function mkSample(){const c=document.createElement("canvas");c.width=160;c.height=120;const g=c.getContext("2d");g.fillStyle="#222";g.fillRect(0,0,160,120);g.fillStyle="#ddd";g.beginPath();g.arc(32,34,18,0,7);g.fill();g.beginPath();g.moveTo(127,32);g.arc(105,32,22,0,7);g.moveTo(116,32);g.arc(105,32,11,0,7);g.fill("evenodd");g.beginPath();g.rect(25,70,110,38);g.moveTo(64,89);g.arc(55,89,9,0,7);g.moveTo(114,89);g.arc(105,89,9,0,7);g.fill("evenodd");return c}
+const bb=(a,w,h,r)=>{if(!r)return a;const t=new Float32Array(a.length),o=new Float32Array(a.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,c=0;for(let i=-r;i<=r;i++){const u=x+i;if(u>=0&&u<w){s+=a[y*w+u];c++}}t[y*w+x]=s/c}for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0,c=0;for(let i=-r;i<=r;i++){const v=y+i;if(v>=0&&v<h){s+=t[v*w+x];c++}}o[y*w+x]=s/c}return o};
+const otsu=a=>{const hi=new Array(256).fill(0);a.forEach(v=>hi[Math.min(255,Math.max(0,Math.round(v)))]++);const N=a.length;let sa=0;hi.forEach((c,i)=>sa+=i*c);let sb=0,wb=0,best=0,th=128;for(let i=0;i<256;i++){wb+=hi[i];const wf=N-wb;if(!wb)continue;if(!wf)break;sb+=i*hi[i];const d=sb/wb-(sa-sb)/wf,v=wb*wf*d*d;if(v>best){best=v;th=i}}return th};
+const sob=(a,w,h)=>{const o=new Float32Array(a.length);let m=1;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,gx=a[i-w+1]+2*a[i+1]+a[i+w+1]-a[i-w-1]-2*a[i-1]-a[i+w-1],gy=a[i+w-1]+2*a[i+w]+a[i+w+1]-a[i-w-1]-2*a[i-w]-a[i-w+1],v=Math.hypot(gx,gy);o[i]=v;if(v>m)m=v}return o.map(v=>v*255/m)};
+const cc=(b,w,h,v,n8)=>{const seen=new Uint8Array(b.length),st=[];let n=0,inner=0;for(let s=0;s<b.length;s++){if(seen[s]||b[s]!=v)continue;n++;let edge=false;st.push(s);seen[s]=1;while(st.length){const q=st.pop(),x=q%w,y=(q-x)/w;if(!x||!y||x==w-1||y==h-1)edge=true;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;if(!n8&&dx&&dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const k=Y*w+X;if(!seen[k]&&b[k]==v){seen[k]=1;st.push(k)}}}if(!edge)inner++}return[n,inner]};
+const put=(cv,a,w,h)=>{cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=a[i];im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=v;im.data[4*i+3]=255}g.putImageData(im,0,0)};
+function rImg(){
+ if(!IM.src){IM.src=mkSample();IM.samp=true}
+ $("#img").innerHTML=`<div class="grid"><div class="card"><h2>Image analysis</h2><p class="note">Upload a photo or use the sample (a disc, a ring and a block with two holes). Everything runs in your browser.</p><div class="row"><input type="file" id="fi" accept="image/*"><button class="btn alt" id="sm2">Use sample</button></div><label class="row">View <select id="md">${[["orig","Original"],["gray","Grayscale"],["blur","Blurred"],["edge","Edges (Sobel)"],["bin","Binary (threshold)"]].map(([k,l])=>`<option value="${k}" ${IM.mode==k?"selected":""}>${l}</option>`).join("")}</select></label><div id="sl"></div><label class="row"><input type="checkbox" id="au" ${IM.auto?"checked":""}> Automatic threshold (Otsu)</label><label class="row"><input type="checkbox" id="dk" ${IM.dark?"checked":""}> Objects are darker than the background</label><div id="st"></div></div><div><div class="two"><div><b>Source</b><canvas id="c1" class="im"></canvas></div><div><b>Result</b><canvas id="c2" class="im"></canvas></div></div><b>Histogram of the blurred image</b><canvas id="c3" style="height:120px"></canvas><div class="card" id="mx" style="margin-top:12px"></div></div></div>`;
+ const go=()=>{const c=IM.src,w=c.width,h=c.height,d=c.getContext("2d").getImageData(0,0,w,h).data,n=w*h,gr=new Float32Array(n);let s=3;for(let i=0;i<n;i++){gr[i]=.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2];if(IM.samp){s=(s*16807)%2147483647;gr[i]=Math.min(255,Math.max(0,gr[i]+(s/2147483647-.5)*2*IM.noise))}}
+  const bl=bb(gr,w,h,IM.blur),ed=sob(bl,w,h),ot=otsu(bl),th=IM.auto?ot:IM.th,bin=Uint8Array.from(bl,v=>(IM.dark?v<th:v>=th)?1:0),res={orig:gr,gray:gr,blur:bl,edge:ed,bin:bin.map(v=>v*255)}[IM.mode];
+  IM.samp?put($("#c1"),gr,w,h):(()=>{const a=$("#c1");a.width=w;a.height=h;a.getContext("2d").drawImage(c,0,0)})();
+  if(IM.mode=="orig"&&!IM.samp){const a=$("#c2");a.width=w;a.height=h;a.getContext("2d").drawImage(c,0,0)}else put($("#c2"),res,w,h);
+  let l1=0,l2=0,li=0,mu=0,sd=0;for(let i=0;i<n;i++){const e=Math.abs(res[i]-gr[i]);l1+=e;l2+=e*e;li=Math.max(li,e);mu+=bl[i]}mu/=n;for(let i=0;i<n;i++)sd+=(bl[i]-mu)**2;sd=Math.sqrt(sd/n);
+  const b0=cc(bin,w,h,1,false)[0],b1=cc(bin,w,h,0,true)[1];
+  $("#st").innerHTML=dl([["Size",w+" × "+h],["Mean / std brightness",f2(mu)+" / "+f2(sd)],["Otsu threshold",ot],["Threshold used",th],["Objects (b₀)",b0],["Holes (b₁)",b1],["Result vs grayscale, L¹ (mean)",f2(l1/n)],["L² (RMS)",f2(Math.sqrt(l2/n))],["L∞ (max)",f2(li)]])+`<p class="note">b₀ and b₁ are the Betti numbers of the binary image. Speckles count as objects, so raise the blur to clean them up.</p>`;
+  IM.last={w,h,d,bl,th,b0,b1,l1:l1/n,l2:Math.sqrt(l2/n),li};mathBox();const hc=$("#c3"),r=hc.getBoundingClientRect(),dpr=window.devicePixelRatio||1;hc.width=r.width*dpr;hc.height=r.height*dpr;const g=hc.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);const hi=new Array(256).fill(0);bl.forEach(v=>hi[Math.min(255,Math.max(0,Math.round(v)))]++);const mx=Math.max(...hi),bw=r.width/256;g.fillStyle=C("ac");hi.forEach((c,i)=>g.fillRect(i*bw,r.height-c/mx*(r.height-8),Math.max(1,bw-.5),c/mx*(r.height-8)));g.fillStyle=C("ac2");g.fillRect(th*bw,0,2,r.height)};
+ sliders($("#sl"),[{k:"noise",l:"noise",min:0,max:90,v:25,s:5},{k:"blur",l:"blur",min:0,max:6,v:1,s:1},{k:"th",l:"thresh",min:0,max:255,v:128,s:1}],IM,go);$("#sl").querySelectorAll("input")[2].addEventListener("input",()=>{IM.auto=false;$("#au").checked=false;go()});
+ $("#md").onchange=e=>{IM.mode=e.target.value;go()};const pr=e=>{const c=e.target,r=c.getBoundingClientRect();IM.px=Math.floor((e.clientX-r.left)/r.width*c.width);IM.py=Math.floor((e.clientY-r.top)/r.height*c.height);mathBox()};$("#c1").onclick=pr;$("#c2").onclick=pr;$("#au").onchange=e=>{IM.auto=e.target.checked;go()};$("#dk").onchange=e=>{IM.dark=e.target.checked;go()};
+ $("#sm2").onclick=()=>{IM.src=mkSample();IM.samp=true;go()};
+ $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,200/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);IM.src=c;IM.samp=false;IM.auto=true;$("#au").checked=true;go()};im.src=r.result};r.readAsDataURL(f)};
+ go()}
+const gcard=e=>`<div class='card' style='margin-top:10px'><h3 style='margin-top:0'>${e.t}</h3><p>${e.d}</p>${e.f?`<div class='fm' style='font-size:20px'>${e.f}</div>`:''}${e.e?`<p class='note'><b>Example:</b> ${e.e}</p>`:''}<div class='row'>${e.k?`<button class='btn alt' data-t='${e.k}'>Open topic: ${T[e.k].n}</button>`:''}${e.l?`<button class='btn alt' data-l='${e.l}'>Try in Function lab</button>`:''}</div></div>`;
+function look(q){q=q.toLowerCase().trim();const ws=q.split(/[ ,]+/).filter(w=>w.length>2),all=[...S.cust,...GLOS];const g=all.map(e=>{let s=0;[e.t,...(e.a||[])].map(x=>x.toLowerCase()).forEach(n=>{if(n==q)s+=10;else if(n.includes(q)||q.includes(n))s+=6;ws.forEach(w=>{if(n.includes(w))s+=3})});if(e.d.toLowerCase().includes(q))s+=1;return[e,s]}).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(a=>a[0]);const t=Object.keys(T).map(k=>[k,[q,...ws].reduce((s,x)=>s+T[k].kw.filter(y=>y.includes(x)||x.includes(y)).length+(T[k].n.toLowerCase().includes(x)?2:0),0)]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]);return{g,t}}
+function rKw2(){
+ const t=cur(),el=$('#kw'),all=[...S.cust,...GLOS];
+ el.innerHTML=`<div class='two'><div class='card'><h2>Look up a math keyword</h2><p class='note'>Type any term, such as eigenvalue, Banach, integral, bell curve or Betti, then press Enter.</p><div class='row'><input type='text' id='kin' placeholder='e.g. eigenvalue, fractal, limit' style='flex:1;min-width:160px'><button class='btn' id='kgo'>Search</button></div><div id='kres'></div><h3>Browse keywords</h3><div class='chips'>${all.map(e=>`<button class='chip' data-q='${e.t}'>${e.t}</button>`).join('')}</div><h3>Topics with live graphs</h3><div class='chips'>${Object.keys(T).map(k=>`<button class='chip' data-t='${k}'>${T[k].n}</button>`).join('')}</div></div><div class='card'><h2>${t.n}</h2><div class='fm'>${t.fm}</div><p>${t.intro}</p><h3>Key terms (click to look up)</h3><div class='chips'>${t.kw.map(w=>`<button class='chip' data-q='${w}'>${w}</button>`).join('')}</div><h3>Where to go next</h3><ul><li>Visualization and Demo: try the example buttons.</li><li>Function lab: plot any f(x) you type.</li><li>Image analysis: see these ideas on pixels.</li></ul></div></div><div class='card' style='margin-top:16px'><h2>My notes</h2><p class='note'>Write your own explanation. It appears in the Summary tab.</p><textarea id='nt' placeholder='In my own words…'>${esc(S.notes)}</textarea></div>`;
+ const bind=r=>{r.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setT(b.dataset.t));r.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{LAB.ex=b.dataset.l;show('lab')});r.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go(b.dataset.q))};
+ const go=q=>{q=q.trim();$('#kin').value=q;if(!q){$('#kres').innerHTML='';return}const r=look(q);let h=r.g.length||r.t.length?'':`<p class='bad'>No built-in entry for “${esc(q)}” yet.</p>`;h+=r.g.map(gcard).join('')+r.t.map(k=>`<div class='card' style='margin-top:10px'><h3 style='margin-top:0'>${T[k].n}</h3><div class='fm' style='font-size:20px'>${T[k].fm}</div><p>${T[k].intro}</p><button class='btn alt' data-t='${k}'>Explore this topic</button></div>`).join('');if(!r.g.length)h+=`<div class='card' style='margin-top:10px'><h3 style='margin-top:0'>Add “${esc(q)}” to my glossary</h3><textarea id='cd' placeholder='Definition in your own words'></textarea><div class='row'><input type='text' id='cf' placeholder='Formula (optional)' style='flex:1'><button class='btn' id='ca'>Save</button></div></div>`;$('#kres').innerHTML=h;bind($('#kres'));const ca=$('#ca');if(ca)ca.onclick=()=>{S.cust.unshift({t:esc(q),d:esc($('#cd').value||'(your note)'),f:esc($('#cf').value)});rKw2();go(q)}};
+ bind(el);$('#kgo').onclick=()=>go($('#kin').value);$('#kin').onkeydown=e=>{if(e.key=='Enter')go($('#kin').value)};
+ $('#nt').oninput=e=>{S.notes=e.target.value;try{localStorage.setItem('mathdash-notes',S.notes)}catch(x){}};
+}
+const LAB={ex:'sin(x)*x/2',x0:1,a:0,b:3,lo:-6,hi:6,n:8};
+function mk(src){const s=src.split('^').join('**').split('ln(').join('log(').split('π').join('pi');if(!/^[0-9a-zA-Z+*/(). ,-]*$/.test(s))throw 1;(s.match(/[a-zA-Z]+/g)||[]).forEach(w=>{if(!/^(x|pi|e|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|log|log10|sqrt|abs|floor|ceil|round|min|max|pow|sign|cbrt)$/.test(w))throw 1});const f=new Function('x','const{sin,cos,tan,asin,acos,atan,sinh,cosh,tanh,exp,log,log10,sqrt,abs,floor,ceil,round,min,max,pow,sign,cbrt}=Math,pi=Math.PI,e=Math.E;return '+s);if(typeof f(1)!='number')throw 1;return f}
+function rLab(){
+ $('#lab').innerHTML=`<div class='grid'><div class='card'><h2>Function lab</h2><p class='note'>Type any f(x): use * for multiplication, ^ for powers, pi, e, and sin cos tan exp log sqrt abs.</p><div class='row'><b>f(x) =</b><input type='text' id='lx' value='${esc(LAB.ex)}' style='flex:1;min-width:140px'></div><p id='lerr' class='bad'></p><div class='chips'>${['x^2','sin(x)/x','exp(-x^2)','x^3-3*x','1/x','abs(x)-2','sin(x)+sin(3*x)/3','log(x)'].map(s=>`<button class='chip' data-f='${s}'>${s}</button>`).join('')}</div><div class='row'>x from <input type='number' id='nlo' value='${LAB.lo}' style='width:70px'> to <input type='number' id='nhi' value='${LAB.hi}' style='width:70px'></div><div class='row'>Area on [a, b]: <input type='number' id='na' value='${LAB.a}' style='width:70px'> <input type='number' id='nb' value='${LAB.b}' style='width:70px'></div><div id='sl'></div></div><div><canvas id='cv'></canvas><div class='card' style='margin-top:12px' id='lr'></div></div></div><div class='card' style='margin-top:16px'><h3 style='margin-top:0'>How these numbers are computed</h3><ul><li><b>Derivative:</b> central difference f′(x) ≈ (f(x+h) − f(x−h)) / 2h with h = 10⁻⁴; f″ from f(x+h) − 2f(x) + f(x−h) over h².</li><li><b>Roots and turning points:</b> scan for sign changes of f (or f′), then bisect to refine.</li><li><b>Integral:</b> Simpson’s rule ∫ ≈ (h/3)[f₀ + 4f₁ + 2f₂ + … + f_N], compared with a left Riemann sum Σ f(xᵢ)·Δx using n rectangles.</li></ul></div>`;
+ const go=()=>{let f;try{f=mk(LAB.ex)}catch(e){$('#lerr').textContent='Could not read that. Use x, * for multiplication, and write (-x)^2 rather than -x^2.';return}$('#lerr').textContent='';
+  const{lo,hi,a,b,x0,n}=LAB,d1=x=>(f(x+1e-4)-f(x-1e-4))/2e-4,d2=x=>(f(x+1e-3)-2*f(x)+f(x-1e-3))/1e-6;
+  const bis=(g,u,v)=>{for(let i=0;i<45;i++){const m=(u+v)/2;g(u)*g(m)<=0?v=m:u=m}return(u+v)/2};
+  const scan=g=>{const r=[],N=600,h=(hi-lo)/N;let pv=g(lo);for(let i=1;i<=N&&r.length<6;i++){const x=lo+i*h,v=g(x);if(isFinite(pv)&&isFinite(v)&&pv*v<=0&&!(pv==0&&v==0)){const z=bis(g,x-h,x);if(Math.abs(g(z))<.02)r.push(z)}pv=v}return r};
+  const I=(()=>{const N=400,h=(b-a)/N;let s=f(a)+f(b);for(let i=1;i<N;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3})(),Rm=(()=>{const h=(b-a)/n;let s=0;for(let i=0;i<n;i++)s+=f(a+i*h)*h;return s})(),rt=scan(f),tp=scan(d1);
+  const ys=[];for(let i=0;i<=300;i++){const y=f(lo+(hi-lo)*i/300);if(isFinite(y))ys.push(y)}ys.sort((p,q)=>p-q);let ylo=ys.length?ys[Math.floor(ys.length*.02)]:-1,yhi=ys.length?ys[Math.floor(ys.length*.98)]:1;const pd=(yhi-ylo)*.15||1;ylo-=pd;yhi+=pd;
+  const y0=f(x0),s0=d1(x0);
+  plot($('#cv'),[{fn:f,c:'ac',fill:[Math.min(a,b),Math.max(a,b)]},{fn:d1,c:'ac2',dash:1,w:1.5,nr:1},{fn:x=>y0+s0*(x-x0),c:'mut',dash:1,w:1.2,nr:1}],{xr:[lo,hi],yr:[ylo,yhi],marks:[{x:x0,y:y0,t:'x₀'}]});
+  const fx=v=>isFinite(v)?f2(v):'undefined',Ls=q=>q.length?q.map(f2).join(', '):'none';
+  $('#lr').innerHTML=`<p class='note'>Blue: f(x), orange dashed: f′(x), grey dashed: tangent at x₀. Shaded: area on [a, b].</p>`+dl([['f(x₀)',fx(y0)],['f′(x₀), the slope',fx(s0)],['f″(x₀), the curvature',fx(d2(x0))],['Roots in range',Ls(rt)],['Turning points at x',Ls(tp)],['∫ f dx on ['+a+', '+b+'] (Simpson)',fx(I)],['Left Riemann sum, n = '+n,fx(Rm)],['Riemann error',fx(Rm-I)],['Average value of f',a==b?'n/a':fx(I/(b-a))]])};
+ $('#lx').oninput=e=>{LAB.ex=e.target.value;go()};
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{LAB.ex=b.dataset.f;$('#lx').value=LAB.ex;go()});
+ [['nlo','lo'],['nhi','hi'],['na','a'],['nb','b']].forEach(([i,k])=>$('#'+i).oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){LAB[k]=v;if(LAB.hi>LAB.lo)go()}});
+ sliders($('#sl'),[{k:'x0',l:'x₀',min:-6,max:6,v:1,s:.1},{k:'n',l:'n',min:1,max:60,v:8,s:1}],LAB,go);go()}
+function mathBox(){const L=IM.last,el=$('#mx');if(!L||!el)return;const{w,h,d,bl}=L,x=Math.min(w-2,Math.max(1,IM.px==null?w>>1:IM.px)),y=Math.min(h-2,Math.max(1,IM.py==null?h>>1:IM.py)),i=y*w+x,R=d[4*i],G=d[4*i+1],B=d[4*i+2],nb=[-1,0,1].map(p=>[-1,0,1].map(q=>bl[(y+p)*w+x+q])),gx=nb[0][2]+2*nb[1][2]+nb[2][2]-nb[0][0]-2*nb[1][0]-nb[2][0],gy=nb[2][0]+2*nb[2][1]+nb[2][2]-nb[0][0]-2*nb[0][1]-nb[0][2],k=2*IM.blur+1,n=bl.length;let w0=0,s0=0,s1=0;bl.forEach(v=>{if(v<L.th){w0++;s0+=v}else s1+=v});const w1=n-w0,m0=w0?s0/w0:0,m1=w1?s1/w1:0;
+ el.innerHTML=`<h3 style='margin-top:0'>The math behind each step</h3><p class='note'>Click either image to probe a pixel. Probe at (${x}, ${y}).</p><p><b>1. Grayscale.</b> Y = 0.299·R + 0.587·G + 0.114·B. The probe pixel has R, G, B = ${Math.round(R)}, ${Math.round(G)}, ${Math.round(B)}, so Y = ${f2(.299*R+.587*G+.114*B)} before any added noise.</p><p><b>2. Blur is a convolution.</b> (I∗K)(x,y) = Σ K(i,j)·I(x−i, y−j). Radius ${IM.blur} gives a ${k}×${k} box kernel whose weights are all 1/${k*k} = ${(1/(k*k)).toFixed(4)}. Averaging cancels random noise but also softens edges.</p><p><b>3. Edges are gradients.</b> Sobel kernels: Gx = [−1 0 1; −2 0 2; −1 0 1], Gy = [−1 −2 −1; 0 0 0; 1 2 1]. Then |∇I| = √(gx² + gy²). Blurred 3×3 neighbourhood of the probe:</p><pre style='margin:4px 0;font:13px monospace;overflow:auto'>${nb.map(r=>r.map(v=>String(Math.round(v)).padStart(4)).join('')).join('\n')}</pre><p>gx = ${f2(gx)}, gy = ${f2(gy)}, |∇I| = ${f2(Math.hypot(gx,gy))}, edge direction θ = ${f2(Math.atan2(gy,gx)*180/Math.PI)}°.</p><p><b>4. Otsu threshold.</b> Pick t to maximise the between-class variance σ²(t) = ω₀ω₁(μ₀ − μ₁)². At t = ${L.th}: ω₀ = ${f2(w0/n)}, ω₁ = ${f2(w1/n)}, μ₀ = ${f2(m0)}, μ₁ = ${f2(m1)}, so σ² = ${f2(w0/n*w1/n*(m0-m1)**2)}.</p><p><b>5. Topology.</b> The binary image has b₀ = ${L.b0} objects and b₁ = ${L.b1} holes, so χ = b₀ − b₁ = ${L.b0-L.b1}. Objects use 4-connectivity and the background 8-connectivity, so a closed curve separates inside from outside consistently.</p><p><b>6. Distance between images.</b> Treat each image as a vector in ℝᴺ with d_p(u,v) = (Σ|uᵢ − vᵢ|^p)^(1/p). Result vs grayscale: mean L¹ = ${f2(L.l1)}, RMS L² = ${f2(L.l2)}, L∞ = ${f2(L.li)}. These satisfy the triangle inequality, so images form a metric space.</p>`}
+const R={lab:rLab,img:rImg,kw:rKw2,viz:rViz,demo:rDemo,th:rTh,app:rApp,pr:rPr,sm:rSm};
+function show(id){S.tab=id;S.play=false;tabs.forEach(([k])=>{$("#"+k).hidden=k!=id;if(k!=id)$("#"+k).innerHTML=""});$("#tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k==id));R[id]()}
+function setT(k){S.t=k;S.seen.add(k);S.prob=null;S.x=0;$("#tp").value=k;show(S.tab=="kw"?"viz":S.tab)}
+$("#tabs").innerHTML=tabs.map(([k,l])=>`<button role="tab" data-k="${k}">${l}</button>`).join("");
+$("#tabs").onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};
+$("#tp").innerHTML=Object.keys(T).map(k=>`<option value="${k}">${T[k].n}</option>`).join("");
+$("#tp").onchange=e=>{S.t=e.target.value;S.seen.add(S.t);S.prob=null;S.x=0;show(S.tab)};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!/^(kw|pr|sm|img)$/.test(S.tab))show(S.tab)},150)});
+show("kw");
+</script>
+</body>
+</html>
